@@ -38,54 +38,59 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: "03",
     icon: Heart,
-    title: "Share the link",
-    body: "Publish and share a private link. Only the two of you know what waits behind it.",
+    title: "Share forever",
+    body: "Publish to a private URL with custom background soundtrack. Send it via WhatsApp or present it in person.",
   },
 ];
 
 const WHY_US_CARDS = [
   {
-    icon: Lock,
-    title: "Private by design",
-    body: "Share only through a private link. Optional password protection is coming.",
-  },
-  {
-    icon: Sparkles,
-    title: "Editorial visuals",
-    body: "Editorial typography, controlled palettes, restrained animation.",
-  },
-  {
     icon: Music,
-    title: "A song, together",
-    body: "Add a Spotify, YouTube or Apple Music track — or your own audio.",
+    title: "Soundtrack from the start",
+    body: "Upload your MP3 or search Spotify. Music plays smoothly across the experience.",
   },
   {
-    icon: Heart,
-    title: "Made to last",
-    body: "Not another Valentine's Day gimmick. A keepsake you can revisit any evening.",
+    icon: Palette,
+    title: "5 curated palettes",
+    body: "One click recolours the entire suite — typography, borders, dividers and buttons.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Never expires",
+    body: "Hosted permanently on secure cloud. Your keepsake is ready whenever either of you visits.",
+  },
+  {
+    icon: Crown,
+    title: "No design skills needed",
+    body: "Every suite arrives fully composed. You type your memories; we handle the romantic layout.",
   },
 ];
 
 const FAQS = [
+  {
+    question: "How long does a keepsake stay online?",
+    answer:
+      "Forever. There is no renewal fee, no subscription, and no expiry date. Your keepsake URL remains online permanently on secure cloud storage.",
+  },
+  {
+    question: "Can I edit the keepsake after publishing?",
+    answer:
+      "Yes. You can return to the editor at any time to update your messages, photos or music. The changes appear on your existing URL immediately.",
+  },
   {
     question: "Can I upload my own template design?",
     answer:
       "No. Every template is coded by the studio. You personalize the words, photos and music inside a template you choose.",
   },
   {
-    question: "What can I edit?",
+    question: "What parts of the template can I change?",
     answer:
       "Each template lists exactly what's editable — names, messages, dates, photos, memories, reasons, open-when messages, music, letters. The visual editor adapts to the template you pick.",
   },
   {
-    question: "Is my keepsake private?",
+    question: "Does it work well on mobile phones?",
     answer:
-      "Yes. Your love keepsake lives at a private secret link meant only for the two of you.",
-  },
-  {
-    question: "How do I pay & get my keepsake?",
-    answer:
-      "You can pay securely through Razorpay using the payment options available at checkout. Once your payment is successfully completed and confirmed, you'll get access to create your personalized LoveCrafted keepsake.",
+      "Yes. Every template is mobile-first and fully responsive, ensuring smooth animations and touch interactions on any iPhone or Android phone.",
   },
 ];
 
@@ -100,6 +105,15 @@ const SECTION_REVEAL = {
 
 export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState(null);
+  const [landingOccasion, setLandingOccasion] = useState("all");
+
+  const filteredDemoSuites = DEMO_SUITES.filter((suite) => {
+    if (landingOccasion === "all") return true;
+    return (
+      suite.occasion?.toLowerCase() === landingOccasion.toLowerCase() ||
+      suite.category?.toLowerCase().includes(landingOccasion.toLowerCase())
+    );
+  });
 
   return (
     <div className="min-h-screen bg-[#0a0507] text-[#f5e6d3] font-sans antialiased selection:bg-[#d48b95]/30 selection:text-[#f5e6d3]">
@@ -124,9 +138,9 @@ export default function LandingPage() {
               HANDCRAFTED ROMANTIC KEEPSAKES
             </span>
 
-            {/* Headline */}
-            <h1 className="font-serif text-4xl sm:text-6xl lg:text-[4.25rem] font-medium leading-[1.08] tracking-tight text-white">
-              Turn your memories{" "}
+            {/* Main Headline */}
+            <h1 className="font-serif text-4xl sm:text-6xl lg:text-[4rem] text-white font-medium leading-[1.08] tracking-tight">
+              Turn your love story{" "}
               <span className="block italic text-[#e8b4b8] font-normal mt-1">
                 into a digital keepsake they&apos;ll never forget.
               </span>
@@ -134,8 +148,8 @@ export default function LandingPage() {
 
             {/* Paragraph */}
             <p className="max-w-xl text-base leading-relaxed text-[#c5b0a5] sm:text-lg">
-              Choose a handcrafted romantic template, customize your love letter, open-when notes,
-              memory gallery and background songs in real-time — no designer needed.
+              Choose a handcrafted keepsake by occasion — birthday, anniversary, or pure romance.
+              Customize your words, photos, and music live in seconds.
             </p>
 
             {/* Pill CTA Bar */}
@@ -149,8 +163,33 @@ export default function LandingPage() {
               </Link>
 
               <p className="px-4 text-center text-xs text-[#c5b0a5] sm:text-left">
-                Handcrafted romantic keepsakes <span className="mx-2 text-[#dfc19c]/30">|</span> Live customisation studio
+                ₹9 one-time <span className="mx-2 text-[#dfc19c]/30">|</span> Yours forever &amp; ad-free
               </p>
+            </div>
+
+            {/* Quick Occasion Shortcuts */}
+            <div className="pt-2 flex flex-wrap items-center gap-2">
+              <span className="text-[0.68rem] uppercase tracking-wider text-[#dfc19c]/60 font-semibold mr-1">
+                Occasions:
+              </span>
+              <Link
+                to="/marketplace?occasion=birthday"
+                className="px-3.5 py-1.5 rounded-full border border-[#ffb8ce]/25 bg-[#200a18]/60 hover:bg-[#351025] hover:border-[#ff7395] text-[#ffd0e0] text-xs font-medium transition-all flex items-center gap-1.5"
+              >
+                <span>🎂 Birthday</span>
+              </Link>
+              <Link
+                to="/marketplace?occasion=anniversary"
+                className="px-3.5 py-1.5 rounded-full border border-[#ffb8ce]/25 bg-[#200a18]/60 hover:bg-[#351025] hover:border-[#ff7395] text-[#ffd0e0] text-xs font-medium transition-all flex items-center gap-1.5"
+              >
+                <span>🥂 Anniversary</span>
+              </Link>
+              <Link
+                to="/marketplace?occasion=romantic"
+                className="px-3.5 py-1.5 rounded-full border border-[#ffb8ce]/25 bg-[#200a18]/60 hover:bg-[#351025] hover:border-[#ff7395] text-[#ffd0e0] text-xs font-medium transition-all flex items-center gap-1.5"
+              >
+                <span>🌸 Romantic Love</span>
+              </Link>
             </div>
           </motion.div>
 
@@ -181,6 +220,65 @@ export default function LandingPage() {
           </motion.div>
         </div>
       </section>
+
+      {/* ---------- Featured Collection Section ---------- */}
+      <motion.section
+        {...SECTION_REVEAL}
+        className="mx-auto max-w-7xl px-6 pb-20 lg:px-8 lg:pb-28"
+      >
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#dfc19c]/20 bg-[#140a0f] px-3.5 py-1 text-[0.65rem] tracking-[0.25em] uppercase font-semibold text-[#dfc19c]">
+              FILTER BY OCCASION
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl text-[#f5e6d3] font-medium">
+              Choose your celebration
+            </h2>
+            <p className="max-w-xl text-xs sm:text-sm text-[#c5b0a5]">
+              Every keepsake is crafted from scratch with dedicated interactive moments tailored for birthdays, anniversaries, and romance.
+            </p>
+          </div>
+          <Link
+            to={landingOccasion !== "all" ? `/marketplace?occasion=${landingOccasion}` : "/marketplace"}
+            className="group inline-flex items-center gap-2 text-xs font-medium text-[#e8b4b8] transition-colors hover:text-[#f5e6d3] shrink-0"
+          >
+            <span>View {landingOccasion !== "all" ? `${landingOccasion} keepsakes` : "all templates"}</span>
+            <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
+        </div>
+
+        {/* Occasion Filter Tabs on Homepage */}
+        <div className="mt-8 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          {[
+            { id: "all", label: "✨ All Keepsakes" },
+            { id: "birthday", label: "🎂 Birthday (Cake Blowout)" },
+            { id: "anniversary", label: "🥂 Anniversary (Quirks & Letter)" },
+            { id: "romantic", label: "🌸 Romantic Love (Rose Picker)" },
+          ].map((tab) => {
+            const isSelected = landingOccasion === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setLandingOccasion(tab.id)}
+                className={`h-9 whitespace-nowrap rounded-full border px-4 text-xs font-semibold tracking-wide transition-all duration-200 shrink-0 cursor-pointer ${
+                  isSelected
+                    ? "border-[#ffb8ce] bg-gradient-to-r from-[#e61e5c]/35 via-[#d48b95]/40 to-[#e8b4b8]/30 text-white shadow-[0_0_15px_rgba(230,30,92,0.3)] scale-105"
+                    : "border-[#dfc19c]/20 bg-[#140a0f]/80 text-[#c5b0a5] hover:border-[#dfc19c]/40 hover:text-[#f5e6d3]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          {filteredDemoSuites.map((template, index) => (
+            <TemplateCard key={template.id} template={template} index={index} />
+          ))}
+        </div>
+      </motion.section>
 
       {/* ---------- How It Works Section ---------- */}
       <motion.section
@@ -261,39 +359,6 @@ export default function LandingPage() {
               </motion.div>
             ))}
           </div>
-        </div>
-      </motion.section>
-
-      {/* ---------- Featured Collection Section ---------- */}
-      <motion.section
-        {...SECTION_REVEAL}
-        className="mx-auto max-w-7xl px-6 pb-20 lg:px-8 lg:pb-28"
-      >
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#dfc19c]/20 bg-[#140a0f] px-3.5 py-1 text-[0.65rem] tracking-[0.25em] uppercase font-semibold text-[#dfc19c]">
-              FEATURED
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#f5e6d3] font-medium">
-              A small, obsessive collection
-            </h2>
-            <p className="max-w-xl text-xs sm:text-sm text-[#c5b0a5]">
-              Every template is crafted from scratch. No dashboards full of copies. Just a few, made carefully.
-            </p>
-          </div>
-          <Link
-            to="/marketplace"
-            className="group inline-flex items-center gap-2 text-xs font-medium text-[#e8b4b8] transition-colors hover:text-[#f5e6d3] shrink-0"
-          >
-            View all templates
-            <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-          {DEMO_SUITES.map((template, index) => (
-            <TemplateCard key={template.id} template={template} index={index} />
-          ))}
         </div>
       </motion.section>
 

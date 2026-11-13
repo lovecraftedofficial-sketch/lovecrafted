@@ -1,27 +1,46 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, SlidersHorizontal, X, Archive, Sparkles } from "lucide-react";
+import { Search, SlidersHorizontal, X, Archive, Sparkles, Heart } from "lucide-react";
 import TemplateCard from "../components/TemplateCard";
 import { Input } from "../components/ui/input";
 import { TEMPLATE_SUITES } from "../data/suitesConfig";
 
-const CATEGORIES = [
-  "All settings",
-  "Black Tie & Evening Gala",
-  "Classical & Museum",
-  "Coastal & Seaside",
-  "Destination Wedding",
-  "Estate & Villa",
-  "Intimate & Micro-Wedding",
-  "Metropolitan Ballroom",
-  "Modern Loft & Studio",
-  "Vineyard & Winery",
+export const OCCASIONS = [
+  { id: "all", label: "✨ All Keepsakes", emoji: "✨" },
+  { id: "birthday", label: "🎂 Birthday", emoji: "🎂" },
+  { id: "anniversary", label: "🥂 Anniversary", emoji: "🥂" },
+  { id: "romantic", label: "🌸 Romantic & Love", emoji: "🌸" },
+  { id: "proposal", label: "💍 Proposals & Dates", emoji: "💍" },
+  { id: "wedding", label: "💒 Weddings", emoji: "💒" },
 ];
 
 export default function MarketplacePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialOccasion = searchParams.get("occasion") || "all";
+
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All settings");
+  const [selectedOccasion, setSelectedOccasion] = useState(initialOccasion);
   const [viewTab, setViewTab] = useState("published"); // "published" | "archived"
+
+  // Sync state if URL query changes
+  useEffect(() => {
+    const urlOcc = searchParams.get("occasion");
+    if (urlOcc && OCCASIONS.some((o) => o.id === urlOcc)) {
+      setSelectedOccasion(urlOcc);
+    }
+  }, [searchParams]);
+
+  const handleSelectOccasion = (occId) => {
+    setSelectedOccasion(occId);
+    if (occId === "all") {
+      searchParams.delete("occasion");
+      setSearchParams(searchParams, { replace: true });
+    } else {
+      searchParams.set("occasion", occId);
+      setSearchParams(searchParams, { replace: true });
+    }
+  };
 
   const publishedSuites = TEMPLATE_SUITES.filter((s) => !s.archived);
   const archivedSuites = TEMPLATE_SUITES.filter((s) => s.archived);
@@ -29,52 +48,63 @@ export default function MarketplacePage() {
   const currentPool = viewTab === "archived" ? archivedSuites : publishedSuites;
 
   const filteredSuites = currentPool.filter((suite) => {
-    const matchesCategory =
-      selectedCategory === "All settings" ||
-      suite.category.toLowerCase() === selectedCategory.toLowerCase();
+    const matchesOccasion =
+      selectedOccasion === "all" ||
+      suite.occasion?.toLowerCase() === selectedOccasion.toLowerCase() ||
+      suite.category?.toLowerCase().includes(selectedOccasion.toLowerCase());
+
     const matchesSearch =
       search.trim() === "" ||
       suite.title.toLowerCase().includes(search.toLowerCase()) ||
       suite.category.toLowerCase().includes(search.toLowerCase()) ||
-      suite.subtitle.toLowerCase().includes(search.toLowerCase());
-    return matchesCategory && matchesSearch;
+      suite.subtitle.toLowerCase().includes(search.toLowerCase()) ||
+      (suite.occasionBadge && suite.occasionBadge.toLowerCase().includes(search.toLowerCase()));
+
+    return matchesOccasion && matchesSearch;
   });
 
   return (
     <div className="min-h-screen bg-[#0a0507] text-[#f5e6d3] font-sans antialiased selection:bg-[#d48b95]/30 selection:text-[#f5e6d3]">
       {/* Top Header */}
-      <section className="relative overflow-hidden bg-luxe-radial pt-16 pb-14 lg:pt-20 lg:pb-16">
+      <section className="relative overflow-hidden bg-luxe-radial pt-16 pb-12 lg:pt-20 lg:pb-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 space-y-4">
-          <p className="text-[0.65rem] tracking-[0.25em] uppercase font-semibold text-[#dfc19c]/70">
-            THE COLLECTION
-          </p>
-          <h1 className="font-serif text-4xl sm:text-5xl text-white font-medium">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#dfc19c]/25 bg-[#140a0f] text-[#dfc19c] text-xs font-semibold tracking-widest uppercase">
+            <Sparkles className="size-3 text-[#ff7395]" />
+            <span>KEEPSAKES BY OCCASION</span>
+          </div>
+
+          <h1 className="font-serif text-3xl sm:text-5xl text-white font-medium">
             {viewTab === "archived"
               ? `${archivedSuites.length} archived studio draft${archivedSuites.length === 1 ? "" : "s"}.`
-              : publishedSuites.length === 1
-              ? "Handcrafted couture suite."
-              : `${publishedSuites.length} couture invitation suites.`}
+              : selectedOccasion !== "all"
+              ? `${OCCASIONS.find((o) => o.id === selectedOccasion)?.label} Keepsakes`
+              : "Handcrafted Digital Keepsakes"}
           </h1>
+
           <p className="max-w-xl text-sm leading-relaxed text-[#c5b0a5] sm:text-base">
-            {viewTab === "archived"
-              ? "These templates are safely archived. You can open, edit and publish them anytime for customer use."
-              : "Each suite arrives fully composed and endlessly editable. Open the studio to make it yours."}
+            {selectedOccasion === "birthday"
+              ? "Celebrate another magical year with realistic cake candle blow-out, secret wish jar, chapters of life, and surprise gift box."
+              : selectedOccasion === "anniversary"
+              ? "Relive your journey together with warm playful teasing, sweet habits, continuous soundtrack playback, and proposing all over again."
+              : selectedOccasion === "romantic"
+              ? "Express deep love with soft starry skies, Garden of Love rose picker, animated love letters, and 3D polaroid memories."
+              : "Every keepsake arrives fully designed, interactive, and customizable with your personal words, photos, and music."}
           </p>
         </div>
       </section>
 
-      {/* Sticky Filter Bar */}
-      <div className="sticky top-20 z-40 border-y border-[#dfc19c]/15 bg-[#0a0507]/90 backdrop-blur-xl py-4">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* Occasion Filter Bar */}
+      <div className="relative lg:sticky lg:top-20 z-40 border-y border-[#dfc19c]/15 bg-[#0a0507]/95 backdrop-blur-xl py-3.5 sm:py-4 shadow-xl">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Search Input */}
             <div className="relative w-full lg:w-80">
               <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#dfc19c]/50" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search suites, settings, moods…"
-                className="h-11 border-[#dfc19c]/20 bg-[#140a0f] pl-10 text-sm text-[#f5e6d3] placeholder:text-[#c5b0a5]/50 focus-visible:border-[#e8b4b8]/50 focus-visible:ring-1 focus-visible:ring-[#e8b4b8]/50 rounded-lg"
+                placeholder="Search birthday, anniversary, romance…"
+                className="h-10 sm:h-11 border-[#dfc19c]/20 bg-[#140a0f] pl-10 text-xs sm:text-sm text-[#f5e6d3] placeholder:text-[#c5b0a5]/50 focus-visible:border-[#e8b4b8]/50 focus-visible:ring-1 focus-visible:ring-[#e8b4b8]/50 rounded-xl"
               />
               {search && (
                 <button
@@ -87,24 +117,45 @@ export default function MarketplacePage() {
               )}
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
+            {/* Occasion Filter Pills (Horizontal scrollable on mobile) */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none w-full lg:w-auto">
               <SlidersHorizontal className="size-4 shrink-0 text-[#dfc19c]/40 mr-1 hidden sm:block" />
-              <div className="flex flex-wrap gap-2">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`h-9 whitespace-nowrap rounded-full border px-4 text-xs font-medium tracking-wide transition-all duration-200 ${
-                      selectedCategory === cat
-                        ? "border-[#e8b4b8]/50 bg-[#d48b95]/20 text-[#e8b4b8] shadow-[0_0_20px_rgba(212,139,149,0.25)]"
-                        : "border-[#dfc19c]/15 bg-[#140a0f]/60 text-[#c5b0a5] hover:border-[#dfc19c]/30 hover:text-[#f5e6d3]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 flex-nowrap shrink-0">
+                {OCCASIONS.map((occ) => {
+                  const isSelected = selectedOccasion === occ.id;
+                  const count =
+                    occ.id === "all"
+                      ? currentPool.length
+                      : currentPool.filter(
+                          (s) =>
+                            s.occasion?.toLowerCase() === occ.id ||
+                            s.category?.toLowerCase().includes(occ.id)
+                        ).length;
+
+                  return (
+                    <button
+                      key={occ.id}
+                      type="button"
+                      onClick={() => handleSelectOccasion(occ.id)}
+                      className={`h-9 sm:h-10 whitespace-nowrap rounded-full border px-3.5 sm:px-4.5 text-xs font-semibold tracking-wide transition-all duration-200 shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                        isSelected
+                          ? "border-[#ffb8ce] bg-gradient-to-r from-[#e61e5c]/30 via-[#d48b95]/40 to-[#e8b4b8]/30 text-white shadow-[0_0_20px_rgba(230,30,92,0.35)] scale-105"
+                          : "border-[#dfc19c]/20 bg-[#140a0f]/80 text-[#c5b0a5] hover:border-[#dfc19c]/40 hover:text-[#f5e6d3]"
+                      }`}
+                    >
+                      <span>{occ.label}</span>
+                      <span
+                        className={`text-[0.65rem] px-1.5 py-0.2 rounded-full ${
+                          isSelected
+                            ? "bg-[#ff7395]/40 text-white"
+                            : "bg-[#200d18] text-[#c5b0a5]/70"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -112,10 +163,11 @@ export default function MarketplacePage() {
       </div>
 
       {/* Grid */}
-      <section className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
+      <section className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <p className="text-xs tracking-wide text-[#c5b0a5] font-mono">
-            {filteredSuites.length} beautiful occasion{filteredSuites.length === 1 ? "" : "s"}
+            Showing {filteredSuites.length} keepsake{filteredSuites.length === 1 ? "" : "s"}
+            {selectedOccasion !== "all" ? ` for ${OCCASIONS.find((o) => o.id === selectedOccasion)?.label}` : ""}
             {viewTab === "archived" ? " (Archived Drafts)" : ""}
           </p>
 
@@ -158,17 +210,19 @@ export default function MarketplacePage() {
         </div>
 
         {filteredSuites.length === 0 && (
-          <div className="rounded-2xl border border-[#dfc19c]/15 bg-[#140a0f] p-12 text-center my-12">
-            <p className="font-serif text-xl text-[#f5e6d3]">No occasions match that filter</p>
+          <div className="rounded-2xl border border-[#dfc19c]/15 bg-[#140a0f] p-12 text-center my-12 space-y-4">
+            <Heart className="size-10 text-[#d48b95]/50 mx-auto animate-pulse" />
+            <p className="font-serif text-xl text-[#f5e6d3]">No keepsakes match this filter yet</p>
+            <p className="text-xs text-[#c5b0a5]">Try searching for something else or reset your filter.</p>
             <button
               type="button"
               onClick={() => {
                 setSearch("");
-                setSelectedCategory("All settings");
+                handleSelectOccasion("all");
               }}
-              className="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-[#d48b95] px-6 text-xs font-medium text-[#0a0507] hover:bg-[#e8b4b8]"
+              className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-[#d48b95] px-6 text-xs font-semibold text-[#0a0507] hover:bg-[#e8b4b8] cursor-pointer"
             >
-              Show all occasions
+              Show all keepsakes
             </button>
           </div>
         )}

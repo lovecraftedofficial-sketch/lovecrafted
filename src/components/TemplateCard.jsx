@@ -57,10 +57,18 @@ export default function TemplateCard({ template, index = 0 }) {
 
       {/* Body Content */}
       <div className="flex flex-1 flex-col justify-between p-6 space-y-4">
-        <div className="space-y-2">
-          <p className="text-[0.65rem] tracking-[0.2em] uppercase font-semibold text-[#dfc19c]/70">
-            {template.category}
-          </p>
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            {template.occasionBadge ? (
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#e8b4b8]/30 bg-[#e8b4b8]/10 px-2 py-0.5 text-[0.65rem] font-semibold text-[#e8b4b8]">
+                {template.occasionBadge}
+              </span>
+            ) : null}
+            <span className="text-[0.62rem] tracking-[0.18em] uppercase font-semibold text-[#dfc19c]/70">
+              {template.category}
+            </span>
+          </div>
+
           <h3 className="font-serif text-xl font-medium text-[#f5e6d3] group-hover:text-white transition-colors">
             {template.title}
           </h3>
