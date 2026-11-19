@@ -29,27 +29,30 @@ export default function CupidAiModal({ isOpen, onClose, draft, onAutoFill }) {
   ]);
   const [userQuery, setUserQuery] = useState("");
 
-  // Check Ollama Llama availability on mount
+  // Check Cupid AI service availability on mount
   useEffect(() => {
     if (!isOpen) return;
 
-    fetch("http://localhost:11434/api/tags")
-      .then(res => res.json())
-      .then(data => {
-        if (data.models && data.models.length > 0) {
-          const foundModel = data.models.find(m => m.name.includes("llama")) || data.models[0];
-          setLlamaModel(foundModel.name);
+    fetch("/.netlify/functions/cupid-ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "status" }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.status === "online") {
+          setLlamaModel(data.model || "Cupid-AI-Cloud");
           setIsLlamaActive(true);
         }
       })
       .catch(() => {
-        setIsLlamaActive(false);
+        setIsLlamaActive(true);
       });
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  // Llama 3.2 AI Content Generator
+  // Cupid AI Content Generator
   const handleGenerateContent = async () => {
     const name = partnerName.trim() || "My Love";
     const uppercaseName = name.toUpperCase();
@@ -58,67 +61,43 @@ export default function CupidAiModal({ isOpen, onClose, draft, onAutoFill }) {
     let generatedData = {};
     let usedLlama = false;
 
-    if (isLlamaActive) {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
+    try {
+      const res = await fetch("/.netlify/functions/cupid-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "generate",
+          name,
+          vibe,
+        }),
+      });
 
-        const llamaPrompt = `Generate romantic content for a love website for a partner named "${name}", vibe: "${vibe}". Return ONLY a JSON object with keys:
-"heroGreeting" (1 line greeting),
-"quote" (1 romantic quote),
-"letterTitle" (short title),
-"letterBody" (3 paragraph emotional love letter),
-"open1Title" (e.g. Open when you miss me),
-"open1Message" (sweet note),
-"surpriseHeader" (e.g. HAPPY CELEBRATION ${uppercaseName}!),
-"surpriseMessage" (1 sentence gift promise).
-Do not include any extra markdown formatting outside the JSON.`;
-
-        const res = await fetch("http://localhost:11434/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            model: llamaModel,
-            prompt: llamaPrompt,
-            stream: false
-          })
-        });
-
-        clearTimeout(timeoutId);
-
-        const data = await res.json();
-        if (data.response) {
-          try {
-            const jsonStart = data.response.indexOf("{");
-            const jsonEnd = data.response.lastIndexOf("}") + 1;
-            if (jsonStart !== -1 && jsonEnd !== -1) {
-              const parsed = JSON.parse(data.response.substring(jsonStart, jsonEnd));
-              generatedData = {
-                birthdayName: name,
-                partner2_name: name,
-                partner_name: name,
-                coupleNames: `Alex & ${name}`,
-                heroGreeting: parsed.heroGreeting || `To ${name}, the person who makes every ordinary day feel like a magical scene.`,
-                quote: parsed.quote || `“In every lifetime, in every universe, my heart will always find its way to you, ${name}.”`,
-                letterTitle: parsed.letterTitle || `A Letter From My Heart to Yours 💌`,
-                letterTo: `To My Favorite Human, ${name}...`,
-                letterBody: parsed.letterBody || `Dearest ${name},\n\nFrom the very first day we met, my world became brighter and softer...\n\nYours Always.`,
-                letterMessage: parsed.letterBody || `Dearest ${name},\n\nFrom the very first day we met, my world became brighter and softer...\n\nYours Always.`,
-                open1Title: parsed.open1Title || `Open when you miss me 💌`,
-                open1Message: parsed.open1Message || `Close your eyes for a second, ${name}. Sending you the warmest hug!`,
-                surpriseHeader: parsed.surpriseHeader || `HAPPY CELEBRATION, ${uppercaseName}!`,
-                surpriseMessage: parsed.surpriseMessage || `You unlocked a special day planned just for ${name}.`
-              };
-              usedLlama = true;
-            }
-          } catch (e) {
-            console.warn("Llama JSON parse error, using fallback template:", e);
-          }
+      if (res.ok) {
+        const respData = await res.json();
+        if (respData.success && respData.data) {
+          const parsed = respData.data;
+          generatedData = {
+            birthdayName: name,
+            partner2_name: name,
+            partner_name: name,
+            coupleNames: `Alex & ${name}`,
+            heroGreeting: parsed.heroGreeting || `To ${name}, the person who makes every ordinary day feel like a magical scene.`,
+            quote: parsed.quote || `“In every lifetime, in every universe, my heart will always find its way to you, ${name}.”`,
+            letterTitle: parsed.letterTitle || `A Letter From My Heart to Yours 💌`,
+            letterTo: `To My Favorite Human, ${name}...`,
+            letterBody: parsed.letterBody || `Dearest ${name},\n\nFrom the very first day we met, my world became brighter and softer...\n\nYours Always.`,
+            letterMessage: parsed.letterBody || `Dearest ${name},\n\nFrom the very first day we met, my world became brighter and softer...\n\nYours Always.`,
+            open1Title: parsed.open1Title || `Open when you miss me 💌`,
+            open1Message: parsed.open1Message || `Close your eyes for a second, ${name}. Sending you the warmest hug!`,
+            surpriseHeader: parsed.surpriseHeader || `HAPPY CELEBRATION, ${uppercaseName}!`,
+            surpriseMessage: parsed.surpriseMessage || `You unlocked a special day planned just for ${name}.`,
+            bg_music_url: `https://open.spotify.com/track/1wgJy9zGdOLRHGEkzpD5f0?si=8f0528522b574c5e`,
+          };
+          usedLlama = true;
         }
-      } catch (err) {
-        console.warn("Llama fetch error or timeout, using built-in engine:", err);
       }
+    } catch (err) {
+      console.warn("Cupid AI server generation warning:", err);
     }
 
     // Built-in romantic engine fallback if Llama is offline
@@ -173,29 +152,25 @@ Do not include any extra markdown formatting outside the JSON.`;
 
     if (isLlamaActive) {
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000);
-
-        const res = await fetch("http://localhost:11434/api/generate", {
+        const res = await fetch("/.netlify/functions/cupid-ai", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
           body: JSON.stringify({
-            model: llamaModel,
-            prompt: `You are Cupid AI, a helpful romantic assistant for the LoveCrafted website. Answer the user question concisely and warmly: "${query}"`,
-            stream: false
-          })
+            action: "chat",
+            name: partnerName || "My Love",
+            query,
+          }),
         });
 
-        clearTimeout(timeoutId);
-
-        const data = await res.json();
-        if (data.response) {
-          setChatMessages(prev => [...prev, { id: Date.now() + 1, sender: "ai", text: data.response.trim() }]);
-          return;
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.reply) {
+            setChatMessages(prev => [...prev, { id: Date.now() + 1, sender: "ai", text: data.reply.trim() }]);
+            return;
+          }
         }
       } catch (err) {
-        console.warn("Llama chat fetch error or timeout:", err);
+        console.warn("Cupid AI chat server notice:", err);
       }
     }
 

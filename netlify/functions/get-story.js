@@ -1,7 +1,7 @@
 /**
  * Production Netlify Serverless Story Retriever for Supabase
- * Project URL: https://jkszpflktmicbwfkowqx.supabase.co
- * Uses native fetch for 100% fail-safe Netlify bundling.
+ * Restricts query to published stories and safe public fields.
+ * Strips owner_phone, payment_id, invoice_ref, and internal metadata.
  */
 
 exports.handler = async (event) => {
@@ -10,28 +10,44 @@ exports.handler = async (event) => {
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Content-Type": "application/json",
+    "Cache-Control": "public, max-age=60", // Short cache for published static stories
   };
 
   if (event.httpMethod === "OPTIONS") {
     return { statusCode: 200, headers, body: "" };
   }
 
-  const storyId = event.queryStringParameters?.storyId;
-
-  if (!storyId) {
+  if (event.httpMethod !== "GET") {
     return {
-      statusCode: 400,
+      statusCode: 405,
       headers,
-      body: JSON.stringify({ error: "Missing storyId parameter" }),
+      body: JSON.stringify({ error: "Method Not Allowed" }),
     };
   }
 
+  const rawStoryId = event.queryStringParameters?.storyId;
+
+  if (!rawStoryId || typeof rawStoryId !== "string") {
+    return {
+      statusCode: 400,
+      headers,
+      body: JSON.stringify({ error: "Missing or invalid storyId parameter" }),
+    };
+  }
+
+  const storyId = rawStoryId.slice(0, 64);
   const SUPABASE_URL = (process.env.SUPABASE_URL || "https://jkszpflktmicbwfkowqx.supabase.co").replace(/\/$/, "");
   const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 
   if (SUPABASE_URL && SUPABASE_KEY) {
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/stories?id=eq.${encodeURIComponent(storyId)}&select=*&limit=1`, {
+      // SECURITY: Select only non-sensitive public columns and enforce status=eq.published
+      const safeFields = "id,template_slug,title,content,status,created_at";
+      const queryUrl = `${SUPABASE_URL}/rest/v1/stories?id=eq.${encodeURIComponent(
+        storyId
+      )}&status=eq.published&select=${safeFields}&limit=1`;
+
+      const res = await fetch(queryUrl, {
         headers: {
           apikey: SUPABASE_KEY,
           Authorization: `Bearer ${SUPABASE_KEY}`,
@@ -53,7 +69,6 @@ exports.handler = async (event) => {
               content: typeof data.content === "string" ? JSON.parse(data.content) : data.content,
               status: data.status,
               createdAt: data.created_at,
-              source: "Supabase PostgreSQL",
             }),
           };
         }
@@ -66,6 +81,6 @@ exports.handler = async (event) => {
   return {
     statusCode: 404,
     headers,
-    body: JSON.stringify({ error: "Story not found in database" }),
+    body: JSON.stringify({ error: "Story not found or not published" }),
   };
 };

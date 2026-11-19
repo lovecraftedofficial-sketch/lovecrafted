@@ -24,6 +24,11 @@ export default function AudioUploadInput({
       return;
     }
 
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('Audio file exceeds 15 MB limit. Please select a smaller track.');
+      return;
+    }
+
     setIsUploading(true);
     const reader = new FileReader();
 
@@ -53,12 +58,22 @@ export default function AudioUploadInput({
 
   const handleApplyUrl = (e) => {
     e?.preventDefault();
-    if (urlDraft.trim()) {
-      onChange(urlDraft.trim());
-      toast.success('Audio link updated! 🔗');
-      setShowUrlInput(false);
-      setUrlDraft('');
+    const cleanUrl = urlDraft.trim();
+    if (!cleanUrl) return;
+
+    if (!/^https?:\/\//i.test(cleanUrl)) {
+      toast.error('Audio link must start with https://');
+      return;
     }
+    if (/^(javascript|data):/i.test(cleanUrl)) {
+      toast.error('Invalid audio URL protocol.');
+      return;
+    }
+
+    onChange(cleanUrl);
+    toast.success('Audio link updated! 🔗');
+    setShowUrlInput(false);
+    setUrlDraft('');
   };
 
   const handleRemove = () => {

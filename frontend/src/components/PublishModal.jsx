@@ -62,7 +62,7 @@ export default function PublishModal({
     typeof window !== "undefined" && window.location.origin
       ? window.location.origin
       : "https://lovecrafted-official.netlify.app";
-  const publishedUrl = `${baseUrl}/v/${slugPart}?active=true`;
+  const publishedUrl = `${baseUrl}/v/${slugPart}`;
 
   const handleLaunchRazorpay = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -70,12 +70,12 @@ export default function PublishModal({
 
     try {
       await openRazorpayCheckout({
-        amount: price || 9,
         templateSlug: actualSlug,
         templateName: displayTitle,
         customerName: senderName || "Romantic Creator",
         customerEmail: `${(senderName || "love").toLowerCase().replace(/[^a-z0-9]/g, "")}@lovecrafted.me`,
-        onSuccess: (paymentData) => {
+        storyId: slugPart,
+        onSuccess: async (paymentData) => {
           try {
             const storyData = {
               slug: slugPart,
@@ -97,12 +97,12 @@ export default function PublishModal({
               partner1: senderName,
               partner2: partnerName,
               slug: slugPart,
-              amount: price || 9,
+              amount: 9,
             });
 
-            // Persist permanently to Supabase Cloud Database (so images & story live forever)
+            // Persist permanently to Supabase Cloud Database with verified payment proof token
             try {
-              fetch("/.netlify/functions/save-story", {
+              const saveRes = await fetch("/.netlify/functions/save-story", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -115,11 +115,25 @@ export default function PublishModal({
                     partnerName,
                     payment: paymentData,
                   },
-                  paymentId: paymentData?.razorpay_payment_id || null,
+                  paymentId: paymentData?.paymentId || paymentData?.razorpay_payment_id || null,
+                  invoiceRef: paymentData?.invoiceRef || null,
+                  publishToken: paymentData?.paymentProofToken || null,
+                  paymentProofToken: paymentData?.paymentProofToken || null,
+                  payment: paymentData,
+                  status: "published",
                 }),
-              }).catch(() => {});
-            } catch {}
-          } catch {}
+              });
+
+              if (!saveRes.ok) {
+                const errData = await saveRes.json().catch(() => ({}));
+                console.warn("[save-story warning]", errData);
+              }
+            } catch (saveErr) {
+              console.warn("[save-story network error]", saveErr);
+            }
+          } catch (e) {
+            console.error(e);
+          }
           setIsProcessing(false);
           setStep("success");
           toast.success("Payment verified! Your keepsake is now published! 🎉💍");

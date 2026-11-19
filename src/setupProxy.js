@@ -7,6 +7,7 @@ module.exports = function (app) {
   // Function handler helper
   const handleFunction = (fnPath) => async (req, res) => {
     try {
+      // Clear require cache in development for hot reloading of function logic
       delete require.cache[require.resolve(fnPath)];
       const { handler } = require(fnPath);
 
@@ -37,11 +38,16 @@ module.exports = function (app) {
   const verifyPaymentPath = path.resolve(__dirname, "../netlify/functions/verify-payment.js");
   const saveStoryPath = path.resolve(__dirname, "../netlify/functions/save-story.js");
   const getStoryPath = path.resolve(__dirname, "../netlify/functions/get-story.js");
+  const cupidAiPath = path.resolve(__dirname, "../netlify/functions/cupid-ai.js");
+  const razorpayWebhookPath = path.resolve(__dirname, "../netlify/functions/razorpay-webhook.js");
 
+  // Mount API & Netlify functions endpoints for seamless local testing
   app.all(["/api/analytics-auth", "/.netlify/functions/analytics-auth"], handleFunction(analyticsAuthPath));
   app.all(["/api/analytics", "/.netlify/functions/analytics"], handleFunction(analyticsPath));
   app.all(["/api/create-order", "/.netlify/functions/create-order"], handleFunction(createOrderPath));
   app.all(["/api/verify-payment", "/.netlify/functions/verify-payment"], handleFunction(verifyPaymentPath));
   app.all(["/api/save-story", "/.netlify/functions/save-story"], handleFunction(saveStoryPath));
   app.all(["/api/get-story", "/.netlify/functions/get-story"], handleFunction(getStoryPath));
+  app.all(["/api/cupid-ai", "/.netlify/functions/cupid-ai"], handleFunction(cupidAiPath));
+  app.all(["/api/razorpay-webhook", "/.netlify/functions/razorpay-webhook"], handleFunction(razorpayWebhookPath));
 };

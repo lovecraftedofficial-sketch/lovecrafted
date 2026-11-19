@@ -2,10 +2,12 @@
  * paymentService.js
  * -----------------
  * Official Razorpay Payment Integration for LoveCrafted Keepsakes.
- * - Dynamically loads checkout.razorpay.com SDK if not already present
- * - Creates server order if Netlify/Backend available, with fallback to client checkout
- * - Launches official Razorpay popup supporting UPI, Cards, NetBanking & Wallets
- * - Handles payment callbacks and signature verification
+ * 
+ * SECURITY-HARDENED:
+ * - Order creation strictly enforced on the server
+ * - Server determines authoritative ₹9 (900 paise) price
+ * - Server verification mandatory; zero client-side verification bypass
+ * - Generates cryptographically signed payment proof token required to publish
  */
 
 export function loadRazorpayScript() {
@@ -33,67 +35,76 @@ export function loadRazorpayScript() {
 }
 
 export async function openRazorpayCheckout({
-  amount = 9,
   currency = "INR",
   templateSlug = "aurora-noire",
   templateName = "LoveCrafted Keepsake",
   customerName = "Romantic Creator",
   customerEmail = "creator@lovecrafted.com",
   customerPhone = "",
+  storyId = null,
   onSuccess,
   onFailure,
   onDismiss,
 }) {
   const isLoaded = await loadRazorpayScript();
   if (!isLoaded || typeof window === "undefined" || !window.Razorpay) {
-    if (onFailure) onFailure("Razorpay Checkout SDK failed to load. Please check your internet connection.");
+    if (onFailure) {
+      onFailure("Razorpay Checkout SDK failed to load. Please check your internet connection.");
+    }
     return;
   }
 
-  // Get configured Razorpay Key ID
-  const razorpayKey =
-    process.env.REACT_APP_RAZORPAY_KEY_ID ||
-    window.REACT_APP_RAZORPAY_KEY_ID ||
-    "rzp_test_51Gg7Qk2eF9kLQ"; // Fallback test key if env not provided
+  // STEP 1: CREATE AUTHORITATIVE SERVER ORDER
+  // The server calculates and enforces the exact ₹9 (900 paise) price
+  let orderData = null;
+  const endpoints = ["/.netlify/functions/create-order", "/api/create-order"];
 
-  let orderId = null;
+  for (const ep of endpoints) {
+    try {
+      const res = await fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          templateSlug,
+          templateName,
+          customerName,
+          customerEmail,
+          storyId,
+        }),
+      });
 
-  // Try creating authoritative server order via Netlify function if available
-  try {
-    const endpoints = ["/.netlify/functions/create-order", "/api/create-order"];
-    for (const ep of endpoints) {
-      try {
-        const res = await fetch(ep, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: amount || 9,
-            templateSlug: templateSlug || "aurora-noire",
-            templateName,
-            customerName,
-          }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.orderId) {
-            orderId = data.orderId;
-            break;
-          }
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.orderId) {
+          orderData = data;
+          break;
         }
-      } catch {}
-    }
-  } catch (err) {
-    console.warn("Backend order creation skipped, falling back to direct Razorpay Checkout:", err);
+      }
+    } catch {}
   }
 
+  if (!orderData || !orderData.orderId) {
+    if (onFailure) {
+      onFailure("Unable to initialize secure payment order with server. Please try again.");
+    }
+    return;
+  }
+
+  const razorpayKey =
+    orderData.keyId ||
+    process.env.REACT_APP_RAZORPAY_KEY_ID ||
+    window.REACT_APP_RAZORPAY_KEY_ID ||
+    "rzp_test_51Gg7Qk2eF9kLQ";
+
+  // STEP 2: LAUNCH OFFICIAL RAZORPAY POPUP
   const options = {
     key: razorpayKey,
-    amount: Math.round(amount * 100), // amount in paise
-    currency,
+    amount: orderData.amount, // Exactly 900 paise as enforced by server
+    currency: orderData.currency || currency,
     name: "LoveCrafted Atelier",
-    description: `Unlock ${templateName} Edition`,
+    description: `Unlock ${templateName} Edition (₹9)`,
     image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=200&q=80",
-    ...(orderId ? { order_id: orderId } : {}),
+    order_id: orderData.orderId,
     prefill: {
       name: customerName,
       email: customerEmail,
@@ -109,10 +120,9 @@ export async function openRazorpayCheckout({
         if (onDismiss) onDismiss();
       },
     },
+    // STEP 3: SERVER-SIDE CRYPTOGRAPHIC SIGNATURE VERIFICATION HANDLER
     handler: async function (response) {
-      // Payment Successful in Razorpay Modal
       try {
-        // Attempt server-side cryptographic verification if endpoint is alive
         const verifyRes = await fetch("/.netlify/functions/verify-payment", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -120,28 +130,39 @@ export async function openRazorpayCheckout({
             razorpay_order_id: response.razorpay_order_id,
             razorpay_payment_id: response.razorpay_payment_id,
             razorpay_signature: response.razorpay_signature,
+            templateSlug,
+            storyId,
           }),
-        }).catch(() => null);
-
-        if (verifyRes && verifyRes.ok) {
-          const verifyData = await verifyRes.json();
-          if (verifyData.verified) {
-            if (onSuccess) onSuccess({ ...response, isServerVerified: true });
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn("Verification endpoint error:", e);
-      }
-
-      // Default success callback
-      if (onSuccess) {
-        onSuccess({
-          paymentId: response.razorpay_payment_id,
-          orderId: response.razorpay_order_id || orderId || `ORD-${Date.now()}`,
-          signature: response.razorpay_signature,
-          amount,
         });
+
+        const verifyData = await verifyRes.json().catch(() => ({}));
+
+        if (verifyRes.ok && verifyData.verified && verifyData.paymentProofToken) {
+          // Success: verified by server cryptographic signature
+          if (onSuccess) {
+            onSuccess({
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id,
+              signature: response.razorpay_signature,
+              paymentProofToken: verifyData.paymentProofToken,
+              invoiceRef: verifyData.invoiceRef,
+              amountINR: 9,
+              isServerVerified: true,
+            });
+          }
+          return;
+        }
+
+        // Verification failed
+        console.error("[SECURITY REJECTION] Payment signature verification failed:", verifyData);
+        if (onFailure) {
+          onFailure(verifyData.error || "Payment verification failed. Access denied.");
+        }
+      } catch (err) {
+        console.error("Verification network error:", err);
+        if (onFailure) {
+          onFailure("Network error during payment verification. Please contact support.");
+        }
       }
     },
   };
@@ -158,7 +179,7 @@ export async function openRazorpayCheckout({
   } catch (err) {
     console.error("Failed to open Razorpay modal:", err);
     if (onFailure) {
-      onFailure(err.message || "Failed to initialize Razorpay checkout.");
+      onFailure("Could not open payment window. Please try again.");
     }
   }
 }

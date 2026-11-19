@@ -18,14 +18,15 @@ export default function ViewWebsitePage() {
   // Price for Aurora Noire Anniversary Edition (₹9)
   const templatePrice = templateOccasions["aurora-noire"]?.price || 9;
 
-  // Check if link is preview or activated
-  const isPreview =
-    searchParams.get("preview") === "true" ||
-    searchParams.get("active") === "true" ||
-    searchParams.get("verified") === "1" ||
-    searchParams.get("v") === "1" ||
-    shareId === "aurora-noire" ||
-    !shareId;
+  // Check if link is a template demo or creator preview with valid local draft
+  const isDemo = shareId === "aurora-noire" || !shareId;
+  const isAuthorPreview = Boolean(
+    searchParams.get("preview") === "true" &&
+      (localStorage.getItem(`lovecrafted:story:${shareId}`) ||
+        localStorage.getItem(`lws:story:${shareId}`) ||
+        searchParams.get("d"))
+  );
+  const isPreview = isDemo || isAuthorPreview;
 
   const [isActivatedLocally, setIsActivatedLocally] = useState(() => {
     if (isPreview) return true;
@@ -196,10 +197,10 @@ export default function ViewWebsitePage() {
 
             <button
               type="button"
-              onClick={() => setIsActivatedLocally(true)}
+              onClick={() => navigate("/dashboard")}
               className="w-full h-10 border border-[#dfc19c]/20 bg-[#160b11] text-[#f5e6d3] rounded-xl flex items-center justify-center gap-2 text-xs font-medium hover:border-[#e8b4b8] transition-colors cursor-pointer"
             >
-              <Eye size={13} /> Preview Keepsake
+              <Edit3 size={13} /> Edit Keepsake in Studio
             </button>
 
             <button
