@@ -43,8 +43,10 @@ import {
 import { toast } from "sonner";
 import {
   getAnalyticsData,
-  verifyOwnerPin,
-  setOwnerPin,
+  loginOwner,
+  verifyOwnerSession,
+  logoutOwner,
+  fetchCloudAnalytics,
   exportAnalyticsJSON,
   exportKeepsakesCSV,
   seedSampleAnalytics,
@@ -53,27 +55,49 @@ import {
   trackPageView,
 } from "../services/analyticsService";
 
-const AUTH_STORAGE_KEY = "lc_owner_analytics_auth";
-
 export default function OwnerAnalyticsPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    try {
-      return sessionStorage.getItem(AUTH_STORAGE_KEY) === "true";
-    } catch {
-      return false;
-    }
-  });
-
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isVerifyingSession, setIsVerifyingSession] = useState(true);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [pinInput, setPinInput] = useState("");
   const [pinError, setPinError] = useState("");
+  const [rateLimitSeconds, setRateLimitSeconds] = useState(0);
   const [data, setData] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isChangePinOpen, setIsChangePinOpen] = useState(false);
-  const [newPin, setNewPin] = useState("");
-  const [confirmPin, setConfirmPin] = useState("");
   const [filterTemplate, setFilterTemplate] = useState("all");
 
-  // Load analytics data (Local + Netlify Cloud Hybrid)
+  // Verify server session on initial mount
+  useEffect(() => {
+    let isMounted = true;
+    async function checkAuth() {
+      setIsVerifyingSession(true);
+      const res = await verifyOwnerSession();
+      if (isMounted) {
+        if (res.authenticated) {
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+        }
+        setIsVerifyingSession(false);
+      }
+    }
+    checkAuth();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Client-side rate-limit countdown timer
+  useEffect(() => {
+    if (rateLimitSeconds <= 0) return;
+    const interval = setInterval(() => {
+      setRateLimitSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [rateLimitSeconds]);
+
+  // Load analytics data (Local + Netlify Cloud Protected Hybrid)
   const refreshData = async () => {
     setIsRefreshing(true);
     let report = getAnalyticsData();
@@ -85,23 +109,26 @@ export default function OwnerAnalyticsPage() {
     }
     setData(report);
 
-    // Try pulling multi-device cloud stats from Netlify Function
+    // Pull multi-device cloud stats from protected Netlify Function
     try {
-      const res = await fetch("/.netlify/functions/analytics");
-      if (res.ok) {
-        const cloud = await res.json();
-        if (cloud && cloud.cloud) {
-          setData((prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              totalVisits: Math.max(prev.totalVisits || 0, cloud.totalVisits || 0),
-              uniqueVisitors: Math.max(prev.uniqueVisitors || 0, cloud.uniqueVisitorsCount || 0),
-              totalKeepsakesPublished: Math.max(prev.totalKeepsakesPublished || 0, cloud.totalStoriesCount || 0),
-              cloudConnected: true,
-            };
-          });
-        }
+      const cloud = await fetchCloudAnalytics();
+      if (cloud && cloud.status === 401) {
+        toast.error("Session expired. Please unlock again.");
+        setIsAuthenticated(false);
+        setData(null);
+        return;
+      }
+      if (cloud && cloud.cloud) {
+        setData((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            totalVisits: Math.max(prev.totalVisits || 0, cloud.totalVisits || 0),
+            uniqueVisitors: Math.max(prev.uniqueVisitors || 0, cloud.uniqueVisitorsCount || 0),
+            totalKeepsakesPublished: Math.max(prev.totalKeepsakesPublished || 0, cloud.totalStoriesCount || 0),
+            cloudConnected: true,
+          };
+        });
       }
     } catch {}
 
@@ -114,50 +141,49 @@ export default function OwnerAnalyticsPage() {
     }
   }, [isAuthenticated]);
 
-  // Handle PIN unlock
-  const handleUnlock = (e) => {
+  // Handle server-authenticated PIN unlock
+  const handleUnlock = async (e) => {
     if (e) e.preventDefault();
-    if (verifyOwnerPin(pinInput)) {
-      try {
-        sessionStorage.setItem(AUTH_STORAGE_KEY, "true");
-      } catch {}
+    if (!pinInput.trim()) {
+      setPinError("Please enter your Owner Security PIN.");
+      return;
+    }
+    if (rateLimitSeconds > 0) {
+      setPinError(`Rate limit active. Please wait ${rateLimitSeconds}s.`);
+      return;
+    }
+
+    setIsAuthenticating(true);
+    setPinError("");
+
+    const result = await loginOwner(pinInput);
+    setIsAuthenticating(false);
+
+    if (result.success) {
       setIsAuthenticated(true);
+      setPinInput("");
       setPinError("");
       toast.success("Welcome, Creator! Owner Access Granted 👑");
+      refreshData();
     } else {
-      setPinError("Invalid PIN. Default Master PIN is 7799.");
-      toast.error("Incorrect PIN. Please try again.");
+      if (result.status === 429 && result.retryAfter) {
+        setRateLimitSeconds(result.retryAfter);
+        setPinError(`Access locked due to repeated attempts. Wait ${result.retryAfter}s.`);
+        toast.error("Security lock activated: Too many failed attempts.");
+      } else {
+        const remainingMsg = result.attemptsRemaining !== undefined ? ` (${result.attemptsRemaining} attempts left)` : "";
+        setPinError((result.error || "Invalid PIN") + remainingMsg);
+        toast.error(result.error || "Invalid PIN");
+      }
     }
   };
 
-  const handleLock = () => {
-    try {
-      sessionStorage.removeItem(AUTH_STORAGE_KEY);
-    } catch {}
+  const handleLock = async () => {
+    await logoutOwner();
     setIsAuthenticated(false);
+    setData(null);
     setPinInput("");
     toast.info("Portal locked securely.");
-  };
-
-  // Change PIN handler
-  const handleChangePin = (e) => {
-    e.preventDefault();
-    if (newPin.length < 4) {
-      toast.error("PIN must be at least 4 digits.");
-      return;
-    }
-    if (newPin !== confirmPin) {
-      toast.error("PINs do not match.");
-      return;
-    }
-    if (setOwnerPin(newPin)) {
-      toast.success("Owner Master PIN updated successfully!");
-      setIsChangePinOpen(false);
-      setNewPin("");
-      setConfirmPin("");
-    } else {
-      toast.error("Failed to update PIN.");
-    }
   };
 
   // Quick simulate event for testing
@@ -203,6 +229,22 @@ export default function OwnerAnalyticsPage() {
   }, [data, filterTemplate]);
 
   // ==========================================
+  // VIEW: CHECKING SESSION STATE (LOADING)
+  // ==========================================
+  if (isVerifyingSession) {
+    return (
+      <div className="min-h-screen bg-[#070305] text-[#f5e6d3] flex items-center justify-center p-4 selection:bg-[#ff7395]/30">
+        <div className="flex flex-col items-center gap-3 animate-fadeIn">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#ff7395] to-[#d81b5c] flex items-center justify-center text-white shadow-xl shadow-rose-900/40 animate-pulse">
+            <ShieldCheck className="size-6" />
+          </div>
+          <p className="text-xs font-mono text-[#ffc5d5]/80">Verifying secure owner session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
   // VIEW: SECURITY PIN LOCK SCREEN
   // ==========================================
   if (!isAuthenticated) {
@@ -228,7 +270,7 @@ export default function OwnerAnalyticsPage() {
               LoveCrafted Analytics
             </h1>
             <p className="text-xs text-[#ffc5d5]/70 max-w-xs leading-relaxed font-sans">
-              Enter your secret Owner Master PIN to view visitor intelligence and keepsake creation metrics.
+              Server-authenticated owner portal. Enter your Master PIN to access visitor intelligence and keepsake metrics.
             </p>
           </div>
 
@@ -243,13 +285,14 @@ export default function OwnerAnalyticsPage() {
                 type="password"
                 maxLength={8}
                 autoFocus
+                disabled={isAuthenticating || rateLimitSeconds > 0}
                 placeholder="••••"
                 value={pinInput}
                 onChange={(e) => {
                   setPinInput(e.target.value);
                   setPinError("");
                 }}
-                className="w-full h-12 text-center text-2xl font-mono tracking-[0.4em] rounded-2xl border border-[#ffb8ce]/30 bg-[#1c0817] text-white placeholder:text-[#ffc5d5]/20 focus:border-[#ff7395] focus:ring-2 focus:ring-[#ff7395]/20 focus:outline-none transition-all"
+                className="w-full h-12 text-center text-2xl font-mono tracking-[0.4em] rounded-2xl border border-[#ffb8ce]/30 bg-[#1c0817] text-white placeholder:text-[#ffc5d5]/20 focus:border-[#ff7395] focus:ring-2 focus:ring-[#ff7395]/20 focus:outline-none transition-all disabled:opacity-50"
               />
               {pinError && (
                 <p className="text-xs text-rose-400 text-center font-sans mt-1">
@@ -260,20 +303,32 @@ export default function OwnerAnalyticsPage() {
 
             <button
               type="submit"
-              className="w-full h-12 rounded-2xl bg-gradient-to-r from-[#ff8dae] via-[#e61e5c] to-[#c2184b] text-sm font-bold text-white shadow-lg hover:shadow-rose-500/30 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider"
+              disabled={isAuthenticating || rateLimitSeconds > 0}
+              className="w-full h-12 rounded-2xl bg-gradient-to-r from-[#ff8dae] via-[#e61e5c] to-[#c2184b] text-sm font-bold text-white shadow-lg hover:shadow-rose-500/30 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Unlock className="size-4" />
-              <span>Unlock Analytics Portal</span>
+              {isAuthenticating ? (
+                <>
+                  <RefreshCw className="size-4 animate-spin" />
+                  <span>Verifying Credentials...</span>
+                </>
+              ) : rateLimitSeconds > 0 ? (
+                <span>Rate Locked ({rateLimitSeconds}s)</span>
+              ) : (
+                <>
+                  <Unlock className="size-4" />
+                  <span>Unlock Analytics Portal</span>
+                </>
+              )}
             </button>
           </form>
 
-          {/* Master PIN Hint for Owner */}
+          {/* Security Notice */}
           <div className="p-3.5 rounded-2xl border border-[#ffb8ce]/15 bg-[#1f0919]/50 flex items-start gap-2.5 text-[11px] text-[#ffc5d5]/80">
-            <HelpCircle className="size-4 text-[#ff7395] shrink-0 mt-0.5" />
+            <ShieldCheck className="size-4 text-[#ff7395] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-white">Default Master PIN: <span className="font-mono text-[#ffb8ce] font-bold">7799</span></p>
+              <p className="font-semibold text-white">Server-Side Protected</p>
               <p className="text-[#ffc5d5]/60 mt-0.5">
-                This portal is strictly hidden from regular visitors. You can change this PIN anytime inside settings.
+                Protected by HMAC cryptographic tokens and automated rate-limiting. Credentials are never exposed in client bundles.
               </p>
             </div>
           </div>
@@ -345,11 +400,11 @@ export default function OwnerAnalyticsPage() {
 
             <button
               onClick={() => setIsChangePinOpen(true)}
-              title="Change Security PIN"
+              title="Security Configuration"
               className="p-2.5 rounded-xl border border-[#ffb8ce]/20 bg-[#1f0919] text-[#ffc5d5] hover:text-white transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
             >
               <Key className="size-3.5" />
-              <span className="hidden lg:inline">Change PIN</span>
+              <span className="hidden lg:inline">Security</span>
             </button>
 
             <button
@@ -802,59 +857,30 @@ export default function OwnerAnalyticsPage() {
 
       </main>
 
-      {/* CHANGE PIN MODAL */}
+      {/* SECURITY SETTINGS MODAL */}
       {isChangePinOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
           <div className="relative w-full max-w-sm rounded-3xl border border-[#ffb8ce]/30 bg-[#150612] p-6 text-[#f5e6d3] shadow-2xl space-y-4">
             <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
-              <Key className="size-4 text-[#ff7395]" />
-              Update Master PIN
+              <ShieldCheck className="size-4 text-[#ff7395]" />
+              Owner Security Configuration
             </h3>
-            <p className="text-xs text-[#ffc5d5]/70">
-              Set a new 4-digit PIN for accessing this owner analytics portal.
+            <p className="text-xs text-[#ffc5d5]/80 leading-relaxed">
+              To guarantee zero client-side credential exposure, the Owner PIN is authenticated securely on the server via the <code className="text-[#ffd0e0] bg-[#1e071a] px-1.5 py-0.5 rounded font-mono">OWNER_MASTER_PIN</code> environment variable.
             </p>
-
-            <form onSubmit={handleChangePin} className="space-y-3 pt-2">
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#ffd0e0]">New 4-Digit PIN</label>
-                <input
-                  type="password"
-                  maxLength={6}
-                  placeholder="••••"
-                  value={newPin}
-                  onChange={(e) => setNewPin(e.target.value)}
-                  className="w-full h-10 text-center font-mono tracking-widest rounded-xl border border-[#ffb8ce]/30 bg-[#1e071a] text-white focus:outline-none focus:border-[#ff7395]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#ffd0e0]">Confirm New PIN</label>
-                <input
-                  type="password"
-                  maxLength={6}
-                  placeholder="••••"
-                  value={confirmPin}
-                  onChange={(e) => setConfirmPin(e.target.value)}
-                  className="w-full h-10 text-center font-mono tracking-widest rounded-xl border border-[#ffb8ce]/30 bg-[#1e071a] text-white focus:outline-none focus:border-[#ff7395]"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsChangePinOpen(false)}
-                  className="flex-1 h-10 rounded-xl border border-[#ffb8ce]/20 bg-[#1a0615] text-xs font-semibold text-[#ffc5d5] hover:text-white"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 h-10 rounded-xl bg-gradient-to-r from-[#ff7395] to-[#d81b5c] text-xs font-bold text-white shadow-md hover:opacity-90"
-                >
-                  Save PIN
-                </button>
-              </div>
-            </form>
+            <div className="p-3.5 rounded-xl border border-[#ffb8ce]/15 bg-[#1a0614] text-[11px] text-[#ffc5d5]/70 space-y-1.5">
+              <p className="font-semibold text-white">To rotate your Master PIN:</p>
+              <p>1. Open Netlify Dashboard &rarr; Site Configuration &rarr; Environment Variables.</p>
+              <p>2. Set <span className="font-mono text-[#ffb8ce] font-semibold">OWNER_MASTER_PIN</span> to your secret PIN.</p>
+              <p>3. Cryptographic tokens and rate-limiting enforce the new PIN immediately.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsChangePinOpen(false)}
+              className="w-full h-10 rounded-xl bg-gradient-to-r from-[#ff7395] to-[#d81b5c] text-xs font-bold text-white shadow-md hover:opacity-90 cursor-pointer"
+            >
+              Done
+            </button>
           </div>
         </div>
       )}

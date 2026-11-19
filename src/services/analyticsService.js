@@ -16,11 +16,8 @@ const STORAGE_KEYS = {
   METRICS: "lc_analytics:metrics_v1",
   VISITS_LOG: "lc_analytics:visits_v1",
   KEEPSAKES_LOG: "lc_analytics:keepsakes_v1",
-  OWNER_PIN: "lc_analytics:owner_pin",
+  OWNER_SESSION_TOKEN: "lc_owner_session_token",
 };
-
-// Default Owner Passcode
-const DEFAULT_OWNER_PIN = "7799";
 
 // Helper: safe JSON parse
 const safeJsonParse = (str, fallback) => {
@@ -479,28 +476,148 @@ export const exportKeepsakesCSV = () => {
 };
 
 /**
- * OWNER PIN SECURITY
+ * SERVER-AUTHENTICATED OWNER SECURITY
+ * No hardcoded PIN or authentication logic is stored in the frontend.
+ * All authentication and token verification is performed securely on the server.
  */
-export const getOwnerPin = () => {
+
+export const getStoredOwnerToken = () => {
   try {
-    return localStorage.getItem(STORAGE_KEYS.OWNER_PIN) || DEFAULT_OWNER_PIN;
+    return sessionStorage.getItem(STORAGE_KEYS.OWNER_SESSION_TOKEN) || "";
   } catch {
-    return DEFAULT_OWNER_PIN;
+    return "";
   }
 };
 
-export const verifyOwnerPin = (inputPin) => {
-  const stored = getOwnerPin();
-  return inputPin.trim() === stored.trim();
+export const setStoredOwnerToken = (token) => {
+  try {
+    if (token) {
+      sessionStorage.setItem(STORAGE_KEYS.OWNER_SESSION_TOKEN, token);
+    } else {
+      sessionStorage.removeItem(STORAGE_KEYS.OWNER_SESSION_TOKEN);
+    }
+  } catch {}
 };
 
-export const setOwnerPin = (newPin) => {
+export const clearStoredOwnerToken = () => {
   try {
-    if (!newPin || newPin.length < 4) return false;
-    localStorage.setItem(STORAGE_KEYS.OWNER_PIN, newPin.trim());
-    return true;
+    sessionStorage.removeItem(STORAGE_KEYS.OWNER_SESSION_TOKEN);
+  } catch {}
+};
+
+/**
+ * Login owner via serverless authentication endpoint with brute-force rate-limiting
+ */
+export const loginOwner = async (pin) => {
+  try {
+    const res = await fetch("/.netlify/functions/analytics-auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "login", pin }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.token) {
+      setStoredOwnerToken(data.token);
+      return {
+        success: true,
+        token: data.token,
+        expiresAt: data.expiresAt,
+      };
+    }
+
+    return {
+      success: false,
+      error: data.error || "Authentication failed. Please verify your PIN.",
+      attemptsRemaining: data.attemptsRemaining,
+      retryAfter: data.retryAfter,
+      status: res.status,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: "Network error. Unable to reach authentication server.",
+      status: 500,
+    };
+  }
+};
+
+/**
+ * Verify active owner session token with the server
+ */
+export const verifyOwnerSession = async () => {
+  const token = getStoredOwnerToken();
+  if (!token) return { authenticated: false };
+
+  try {
+    const res = await fetch("/.netlify/functions/analytics-auth", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ action: "verify" }),
+    });
+
+    if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (data.authenticated) {
+        return { authenticated: true, expiresAt: data.expiresAt };
+      }
+    }
+
+    // Invalid or expired: clear local token
+    clearStoredOwnerToken();
+    return { authenticated: false };
   } catch {
-    return false;
+    return { authenticated: false };
+  }
+};
+
+/**
+ * Logout owner session on both server and client
+ */
+export const logoutOwner = async () => {
+  const token = getStoredOwnerToken();
+  clearStoredOwnerToken();
+  try {
+    await fetch("/.netlify/functions/analytics-auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "logout", token }),
+    });
+  } catch {}
+  return true;
+};
+
+/**
+ * Fetch protected cloud analytics using verified session Bearer token
+ */
+export const fetchCloudAnalytics = async () => {
+  const token = getStoredOwnerToken();
+  if (!token) {
+    return { error: "Unauthorized", status: 401 };
+  }
+
+  try {
+    const res = await fetch("/.netlify/functions/analytics", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (res.status === 401) {
+      clearStoredOwnerToken();
+      return { error: "Session expired", status: 401 };
+    }
+
+    if (res.ok) {
+      return await res.json();
+    }
+
+    return { error: "Failed to load cloud analytics", status: res.status };
+  } catch (err) {
+    return { error: "Network error", status: 500 };
   }
 };
 
