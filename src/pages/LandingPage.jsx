@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Sparkles,
   Wand2,
-  Lock,
 } from "lucide-react";
 import TemplateCard from "../components/TemplateCard";
 import { TEMPLATE_SUITES } from "../data/suitesConfig";
@@ -50,9 +49,9 @@ const WHY_US_CARDS = [
     body: "Upload your MP3 or search Spotify. Music plays smoothly across the experience.",
   },
   {
-    icon: Palette,
-    title: "5 curated palettes",
-    body: "One click recolours the entire suite — typography, borders, dividers and buttons.",
+    icon: Sparkles,
+    title: "Editorial visuals",
+    body: "Romantic typography, animated love letters, and a downloadable Heart QR gift card.",
   },
   {
     icon: ShieldCheck,
@@ -105,15 +104,6 @@ const SECTION_REVEAL = {
 
 export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState(null);
-  const [landingOccasion, setLandingOccasion] = useState("all");
-
-  const filteredDemoSuites = DEMO_SUITES.filter((suite) => {
-    if (landingOccasion === "all") return true;
-    return (
-      suite.occasion?.toLowerCase() === landingOccasion.toLowerCase() ||
-      suite.category?.toLowerCase().includes(landingOccasion.toLowerCase())
-    );
-  });
 
   return (
     <div className="min-h-screen bg-[#0a0507] text-[#f5e6d3] font-sans antialiased selection:bg-[#d48b95]/30 selection:text-[#f5e6d3]">
@@ -166,31 +156,6 @@ export default function LandingPage() {
                 ₹9 one-time <span className="mx-2 text-[#dfc19c]/30">|</span> Yours forever &amp; ad-free
               </p>
             </div>
-
-            {/* Quick Occasion Shortcuts */}
-            <div className="pt-2 flex flex-wrap items-center gap-2">
-              <span className="text-[0.68rem] uppercase tracking-wider text-[#dfc19c]/60 font-semibold mr-1">
-                Occasions:
-              </span>
-              <Link
-                to="/marketplace?occasion=birthday"
-                className="px-3.5 py-1.5 rounded-full border border-[#ffb8ce]/25 bg-[#200a18]/60 hover:bg-[#351025] hover:border-[#ff7395] text-[#ffd0e0] text-xs font-medium transition-all flex items-center gap-1.5"
-              >
-                <span>🎂 Birthday</span>
-              </Link>
-              <Link
-                to="/marketplace?occasion=anniversary"
-                className="px-3.5 py-1.5 rounded-full border border-[#ffb8ce]/25 bg-[#200a18]/60 hover:bg-[#351025] hover:border-[#ff7395] text-[#ffd0e0] text-xs font-medium transition-all flex items-center gap-1.5"
-              >
-                <span>🥂 Anniversary</span>
-              </Link>
-              <Link
-                to="/marketplace?occasion=romantic"
-                className="px-3.5 py-1.5 rounded-full border border-[#ffb8ce]/25 bg-[#200a18]/60 hover:bg-[#351025] hover:border-[#ff7395] text-[#ffd0e0] text-xs font-medium transition-all flex items-center gap-1.5"
-              >
-                <span>🌸 Romantic Love</span>
-              </Link>
-            </div>
           </motion.div>
 
           {/* Hero Right Showcase */}
@@ -229,52 +194,26 @@ export default function LandingPage() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#dfc19c]/20 bg-[#140a0f] px-3.5 py-1 text-[0.65rem] tracking-[0.25em] uppercase font-semibold text-[#dfc19c]">
-              FILTER BY OCCASION
+              FEATURED
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-[#f5e6d3] font-medium">
-              Choose your celebration
+              A small, obsessive collection
             </h2>
             <p className="max-w-xl text-xs sm:text-sm text-[#c5b0a5]">
-              Every keepsake is crafted from scratch with dedicated interactive moments tailored for birthdays, anniversaries, and romance.
+              Every keepsake is crafted from scratch with interactive moments tailored for birthdays, anniversaries, and romance.
             </p>
           </div>
           <Link
-            to={landingOccasion !== "all" ? `/marketplace?occasion=${landingOccasion}` : "/marketplace"}
+            to="/marketplace"
             className="group inline-flex items-center gap-2 text-xs font-medium text-[#e8b4b8] transition-colors hover:text-[#f5e6d3] shrink-0"
           >
-            <span>View {landingOccasion !== "all" ? `${landingOccasion} keepsakes` : "all templates"}</span>
+            <span>View all templates</span>
             <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
 
-        {/* Occasion Filter Tabs on Homepage */}
-        <div className="mt-5 -mx-3 flex items-center gap-3 overflow-x-auto px-3 py-3 scrollbar-none">
-          {[
-            { id: "all", label: "✨ All Keepsakes" },
-            { id: "birthday", label: "🎂 Birthday (Cake Blowout)" },
-            { id: "anniversary", label: "🥂 Anniversary (Quirks & Letter)" },
-            { id: "romantic", label: "🌸 Romantic Love (Rose Picker)" },
-          ].map((tab) => {
-            const isSelected = landingOccasion === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setLandingOccasion(tab.id)}
-                className={`h-9 whitespace-nowrap rounded-full border px-4 text-xs font-semibold tracking-wide transition-all duration-200 shrink-0 cursor-pointer ${
-                  isSelected
-                    ? "border-[#ffb8ce] bg-gradient-to-r from-[#e61e5c]/35 via-[#d48b95]/40 to-[#e8b4b8]/30 text-white shadow-[0_0_16px_rgba(230,30,92,0.3)] ring-1 ring-[#ffb8ce]/35"
-                    : "border-[#dfc19c]/20 bg-[#140a0f]/80 text-[#c5b0a5] hover:border-[#dfc19c]/40 hover:text-[#f5e6d3]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-          {filteredDemoSuites.map((template, index) => (
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          {DEMO_SUITES.map((template, index) => (
             <TemplateCard key={template.id} template={template} index={index} />
           ))}
         </div>
