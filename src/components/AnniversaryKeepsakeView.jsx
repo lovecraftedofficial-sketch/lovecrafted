@@ -298,7 +298,7 @@ export default function AnniversaryKeepsakeView({ draft: draftProp, content: con
         ref={audioRef}
         src={
           draft?.audio_preview_url ||
-          (draft?.bg_music_url && (draft.bg_music_url.includes(".mp3") || draft.bg_music_url.includes(".m4a") || draft.bg_music_url.startsWith("/audio/")))
+          (draft?.bg_music_url && (draft.bg_music_url.includes(".mp3") || draft.bg_music_url.includes(".m4a") || draft.bg_music_url.includes(".wav") || draft.bg_music_url.startsWith("/audio/") || draft.bg_music_url.startsWith("data:audio")))
             ? (draft?.audio_preview_url || draft.bg_music_url)
             : "/audio/sab-tera.mp3"
         }

@@ -1,8 +1,8 @@
 export const celebrationOfYouConfig = {
   id: "celebration-of-you",
   slug: "celebration-of-you",
-  name: "Celebration of You 🎂",
-  category: "Birthday & Celebration",
+  name: "Celebration of You",
+  category: "Interactive Gift Suite",
   tier: "Flagship Edition",
   price: 9,
   currency: "INR",
@@ -52,11 +52,11 @@ export const celebrationOfYouConfig = {
 
     // Page 4: 3D Polaroid Memories Stack
     { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "memoriesTitle", label: "Page 4 Section Title", type: "text", defaultValue: "Favorite Moments With You" },
-    { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card1Image", label: "Memory 1 Photo URL", type: "text", defaultValue: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=80" },
+    { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card1Image", label: "Memory 1 Photo", type: "image", defaultValue: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=80" },
     { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card1Caption", label: "Memory 1 Caption", type: "text", defaultValue: "Your million-dollar birthday smile" },
-    { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card2Image", label: "Memory 2 Photo URL", type: "text", defaultValue: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=80" },
+    { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card2Image", label: "Memory 2 Photo", type: "image", defaultValue: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=80" },
     { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card2Caption", label: "Memory 2 Caption", type: "text", defaultValue: "Cozy coffee & endless conversations" },
-    { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card3Image", label: "Memory 3 Photo URL", type: "text", defaultValue: "https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?auto=format&fit=crop&w=1200&q=80" },
+    { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card3Image", label: "Memory 3 Photo", type: "image", defaultValue: "https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?auto=format&fit=crop&w=1200&q=80" },
     { section: "Page 4: 3D Polaroid Memories", sectionIcon: "📸", key: "card3Caption", label: "Memory 3 Caption", type: "text", defaultValue: "Glowing under the golden sunset" },
 
     // Page 5: Vinyl Player & Soundtrack
@@ -83,6 +83,7 @@ export const celebrationOfYouConfig = {
     { section: "Page 7: Surprise Gift Box Payoff", sectionIcon: "🎁", key: "senderSignoff", label: "Sender Sign-off Name", type: "text", defaultValue: "With all my love, Alex" }
   ],
   demoData: {
+    template_name: "Celebration of You",
     birthdayName: "Rosea",
     milestoneBadge: "CELEBRATING ANOTHER MAGICAL YEAR",
     heroGreeting: "To someone who brings so much warmth and light into the world — today is all about celebrating the incredible person you are.",
@@ -115,7 +116,6 @@ export const celebrationOfYouConfig = {
     card2Caption: "Cozy coffee & endless conversations",
     card3Image: "https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?auto=format&fit=crop&w=1200&q=80",
     card3Caption: "Glowing under the golden sunset",
-    musicArtist: "Armaan Malik & Shraddha Kapoor",
     letterTitle: "A Letter From My Heart",
     letterTo: "To My Favorite Human, Rosea...",
     letterBody:

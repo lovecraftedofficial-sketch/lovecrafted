@@ -14,12 +14,13 @@ export default function ViewWebsitePage() {
   const [searchParams] = useSearchParams();
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
   const [cloudStory, setCloudStory] = useState(null);
+  const [cloudTemplateSlug, setCloudTemplateSlug] = useState(null);
 
-  // Price for Aurora Noire Anniversary Edition (₹9)
-  const templatePrice = templateOccasions["aurora-noire"]?.price || 9;
+  // Price for Keepsake Edition (₹9)
+  const templatePrice = 9;
 
-  // Check if link is a template demo or creator preview with valid local draft
-  const isDemo = shareId === "aurora-noire" || !shareId;
+  // Check if link is a registered template demo or creator preview with valid local draft
+  const isDemo = !shareId || Boolean(templateRegistry[shareId] && !templateRegistry[shareId].comingSoon);
   const isAuthorPreview = Boolean(
     searchParams.get("preview") === "true" &&
       (localStorage.getItem(`lovecrafted:story:${shareId}`) ||
@@ -42,12 +43,15 @@ export default function ViewWebsitePage() {
 
   // Fetch story from Supabase Cloud if opened on partner's device
   useEffect(() => {
-    if (shareId && shareId !== "aurora-noire") {
+    if (shareId && !templateRegistry[shareId]) {
       fetch(`/.netlify/functions/get-story?storyId=${encodeURIComponent(shareId)}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (data && data.success && data.content) {
             setCloudStory(data.content);
+            if (data.templateSlug) {
+              setCloudTemplateSlug(data.templateSlug);
+            }
             setIsActivatedLocally(true);
           }
         })
@@ -55,9 +59,37 @@ export default function ViewWebsitePage() {
     }
   }, [shareId]);
 
+  // Resolve the active template slug for this keepsake (supports all 3 keepsake suites)
+  const resolvedTemplateSlug = useMemo(() => {
+    if (cloudTemplateSlug && templateRegistry[cloudTemplateSlug]) {
+      return cloudTemplateSlug;
+    }
+    if (shareId && templateRegistry[shareId]) {
+      return shareId;
+    }
+    if (shareId) {
+      try {
+        const storedStory =
+          localStorage.getItem(`lovecrafted:story:${shareId}`) ||
+          localStorage.getItem(`lws:story:${shareId}`);
+        if (storedStory) {
+          const parsed = JSON.parse(storedStory);
+          if (parsed?.templateSlug && templateRegistry[parsed.templateSlug]) {
+            return parsed.templateSlug;
+          }
+        }
+      } catch {}
+    }
+    const queryTemplate = searchParams.get("t");
+    if (queryTemplate && templateRegistry[queryTemplate]) {
+      return queryTemplate;
+    }
+    return "aurora-noire";
+  }, [cloudTemplateSlug, shareId, searchParams]);
+
   // Resolve content/draft for the keepsake (Strictly Isolated per Template ID)
   const draftContent = useMemo(() => {
-    const templateKey = shareId || "aurora-noire";
+    const templateKey = resolvedTemplateSlug || shareId || "aurora-noire";
     const defaultData =
       templateRegistry[templateKey]?.config?.demoData ||
       templateOccasions[templateKey] ||
@@ -126,19 +158,36 @@ export default function ViewWebsitePage() {
     } catch (e) {}
 
     return defaultData;
-  }, [shareId, searchParams, cloudStory]);
+  }, [shareId, resolvedTemplateSlug, searchParams, cloudStory]);
 
   // Handle direct activation via Razorpay
   const handlePayAndActivate = async () => {
     try {
+      const suiteName = templateRegistry[resolvedTemplateSlug]?.config?.name || "LoveCrafted Keepsake";
       await openRazorpayCheckout({
-        amount: templatePrice,
-        templateName: "Aurora Noire Keepsake",
+        templateSlug: resolvedTemplateSlug,
+        templateName: suiteName,
         customerName: draftContent.partner1_name || "Romantic Creator",
         customerEmail: "creator@lovecrafted.app",
-        onSuccess: () => {
+        storyId: shareId,
+        onSuccess: async (paymentData) => {
           try {
             localStorage.setItem(`lovecrafted:activated:${shareId}`, "true");
+            await fetch("/.netlify/functions/save-story", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                storyId: shareId,
+                templateSlug: resolvedTemplateSlug,
+                title: suiteName,
+                content: draftContent,
+                paymentId: paymentData?.paymentId || null,
+                invoiceRef: paymentData?.invoiceRef || null,
+                publishToken: paymentData?.paymentProofToken || null,
+                paymentProofToken: paymentData?.paymentProofToken || null,
+                status: "published",
+              }),
+            });
           } catch {}
           setIsActivatedLocally(true);
           toast.success("Payment verified! Keepsake activated instantly 🎉");
@@ -236,7 +285,7 @@ export default function ViewWebsitePage() {
 
           {/* 2. Edit Keepsake in Studio Button - Always visible on mobile & desktop */}
           <Link
-            to={`/editor/${shareId === "aurora-noire" || !shareId ? "aurora-noire" : shareId}`}
+            to={`/editor/${resolvedTemplateSlug}`}
             data-testid="edit-keepsake-button"
             className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-[#1e0e18]/90 hover:bg-[#2a1322] border border-[#e8b4b8]/40 hover:border-[#e8b4b8] text-[#f5e6d3] hover:text-[#e8b4b8] text-xs font-semibold shadow-lg backdrop-blur-md transition-all active:scale-95 shrink-0 cursor-pointer"
             title="Edit this Keepsake in Studio"
@@ -280,8 +329,12 @@ export default function ViewWebsitePage() {
       )}
 
       {/* Fullscreen Keepsake Experience */}
-      {templateRegistry[shareId]?.component ? (
-        React.createElement(templateRegistry[shareId].component, { data: draftContent })
+      {templateRegistry[resolvedTemplateSlug]?.component ? (
+        React.createElement(templateRegistry[resolvedTemplateSlug].component, {
+          content: draftContent,
+          data: draftContent,
+          draft: draftContent,
+        })
       ) : (
         <AnniversaryKeepsakeView draft={draftContent} />
       )}
@@ -306,8 +359,8 @@ export default function ViewWebsitePage() {
       <PublishModal
         isOpen={isPublishModalOpen}
         onClose={() => setIsPublishModalOpen(false)}
-        templateSlug="aurora-noire"
-        draftTitle={draftContent.title || "Aurora Noire Keepsake"}
+        templateSlug={resolvedTemplateSlug}
+        draftTitle={templateRegistry[resolvedTemplateSlug]?.config?.name || draftContent.title || "LoveCrafted Keepsake"}
         price={templatePrice}
         draft={draftContent}
         customContent={draftContent}

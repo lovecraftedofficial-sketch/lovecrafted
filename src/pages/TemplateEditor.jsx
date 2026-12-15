@@ -1349,7 +1349,7 @@ export default function TemplateEditor() {
       <PublishModal
         isOpen={isPublishModalOpen}
         onClose={() => setIsPublishModalOpen(false)}
-        draftTitle={draft.template_name}
+        draftTitle={registryItem?.config?.name || draft.template_name || "LoveCrafted Keepsake"}
         templateSlug={id}
         price={9}
         customContent={draft}

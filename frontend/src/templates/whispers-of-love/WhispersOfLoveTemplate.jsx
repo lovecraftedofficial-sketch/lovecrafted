@@ -21,7 +21,13 @@ export default function WhispersOfLoveTemplate(props) {
 
   useEffect(() => {
     const rawUrl = musicUrl;
-    if (rawUrl.includes(".mp3") || rawUrl.includes(".m4a") || rawUrl.startsWith("/audio/")) {
+    if (
+      rawUrl.includes(".mp3") ||
+      rawUrl.includes(".m4a") ||
+      rawUrl.includes(".wav") ||
+      rawUrl.startsWith("/audio/") ||
+      rawUrl.startsWith("data:audio")
+    ) {
       setResolvedAudio(rawUrl);
     } else {
       resolveSongDetails(rawUrl).then((info) => {

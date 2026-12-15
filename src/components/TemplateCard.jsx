@@ -12,10 +12,9 @@ export default function TemplateCard({ template, index = 0 }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.45, ease: "easeOut", delay: index * 0.08 }}
+      initial={{ opacity: 0.92, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: "easeOut", delay: index * 0.06 }}
       whileHover={{ y: -6 }}
       className="group flex flex-col overflow-hidden rounded-3xl border border-[#dfc19c]/15 bg-[#140a0f]/90 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.8)] backdrop-blur-xl transition-all duration-300 hover:border-[#e8b4b8]/35 hover:shadow-[0_0_35px_rgba(212,139,149,0.2)]"
       data-testid={`template-card-${template.id}`}

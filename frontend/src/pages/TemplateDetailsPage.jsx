@@ -15,28 +15,28 @@ import { TEMPLATE_SUITES } from "../data/suitesConfig";
 const HIGHLIGHTS = [
   {
     icon: Palette,
-    title: "Recolour in one tap",
-    body: "Five accent tones restyle typography, dividers and buttons across the whole suite.",
+    title: "Curated romantic design",
+    body: "Every animation, quote, and typography detail is crafted for heartfelt celebration.",
   },
   {
     icon: Eye,
     title: "Live studio preview",
-    body: "Every word you type appears instantly in a faithful rendering of your invitation.",
+    body: "Every word, photo, and song you add appears instantly inside your keepsake.",
   },
   {
     icon: ShieldCheck,
-    title: "Saved to your atelier",
-    body: "Your customised invitation is stored securely and can be reopened at any time.",
+    title: "Yours forever & ad-free",
+    body: "Your personalised keepsake stays securely hosted with a scannable Heart QR card.",
   },
 ];
 
 const ALL_SUITES_MAP = {
   "celebration-of-you": {
     id: "celebration-of-you",
-    title: "Celebration of You 🎂",
-    subtitle: "Birthday Edition: Candle blow-out, wish jar, life chapters & gift box",
+    title: "Celebration of You",
+    subtitle: "Candle blow-out, secret wish jar, life chapters & surprise gift box",
     description: "An extraordinary birthday digital keepsake featuring a realistic birthday cake with candle blow-out, wish jar, life story timeline, 3D polaroid memories, vinyl soundtrack player, and surprise gift box.",
-    category: "Birthday & Celebration",
+    category: "Interactive Gift Suite",
     tier: "Flagship Edition",
     price: 9,
     image: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=80",
@@ -51,10 +51,10 @@ const ALL_SUITES_MAP = {
   },
   "whispers-of-love": {
     id: "whispers-of-love",
-    title: "Love in Bloom 🌸",
-    subtitle: "Romantic pastel suite: Garden of Love, Starry night, Envelope letter & 3D Polaroids",
+    title: "Love in Bloom",
+    subtitle: "Garden of Love rose picker, starry night sky, sealed letter & 3D polaroid memories",
     description: "An enchanting romantic keepsake featuring soft pastel hero, starry night quote, Garden of Love rose picker, animated love letter, 3D Polaroid memories, and forever promises.",
-    category: "Romantic & Pastel",
+    category: "Starry Pastel Suite",
     tier: "Flagship Edition",
     price: 9,
     image: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=80",
@@ -70,10 +70,10 @@ const ALL_SUITES_MAP = {
   "aurora-noire": {
     id: "aurora-noire",
     title: "Aurora Noire Monogram",
-    subtitle: "Anniversary Edition: Warm teasing, little quirks, our song, 2 galleries & proposing again",
+    subtitle: "Playful couple quirks, shared soundtrack, twin photo galleries & a romantic proposal finale",
     description: "Celebrate your anniversary with a warm romantic greeting, playful teasing, small notes about what you love about your partner, full song playback, two personal photo galleries, and proposing to her all over again.",
-    category: "Modern Loft & Studio",
-    tier: "Anniversary Edition",
+    category: "Couple Milestone Suite",
+    tier: "Signature Edition",
     price: 9,
     image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
     features: [
@@ -140,7 +140,7 @@ export default function TemplateDetailsPage() {
   return (
     <div className="min-h-screen bg-[#0a0507] text-[#f5e6d3] font-sans antialiased selection:bg-[#d48b95]/30 selection:text-[#f5e6d3]">
       {/* Top Back Navigation Bar */}
-      <div className="mx-auto max-w-7xl px-6 pt-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 pt-6 lg:px-10">
         <Link
           to="/marketplace"
           className="inline-flex items-center gap-2 text-xs font-medium text-[#c5b0a5] hover:text-[#e8b4b8] transition-colors"
@@ -155,7 +155,7 @@ export default function TemplateDetailsPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-7xl px-6 py-8 lg:px-8 lg:py-12"
+        className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8 lg:px-10 lg:py-12"
       >
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Preview Image + 3 Feature Highlights */}

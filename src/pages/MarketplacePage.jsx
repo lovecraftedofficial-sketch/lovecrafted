@@ -10,14 +10,13 @@ export const OCCASIONS = [
   { id: "all", label: "✨ All Keepsakes", emoji: "✨" },
   { id: "birthday", label: "🎂 Birthday", emoji: "🎂" },
   { id: "anniversary", label: "🥂 Anniversary", emoji: "🥂" },
-  { id: "romantic", label: "🌸 Romantic & Love", emoji: "🌸" },
-  { id: "proposal", label: "💍 Proposals & Dates", emoji: "💍" },
-  { id: "wedding", label: "💒 Weddings", emoji: "💒" },
+  { id: "romantic", label: "🌸 Romantic Love", emoji: "🌸" },
 ];
 
 export default function MarketplacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialOccasion = searchParams.get("occasion") || "all";
+  const showOwnerArchiveToggle = searchParams.get("drafts") === "owner";
 
   const [search, setSearch] = useState("");
   const [selectedOccasion, setSelectedOccasion] = useState(initialOccasion);
@@ -171,36 +170,38 @@ export default function MarketplacePage() {
             {viewTab === "archived" ? " (Archived Drafts)" : ""}
           </p>
 
-          {/* Owner Published / Archive Tab Switcher */}
-          <div className="inline-flex items-center rounded-full border border-[#dfc19c]/20 bg-[#140a0f] p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => setViewTab("published")}
-              className={`px-3.5 py-1 rounded-full transition-all cursor-pointer ${
-                viewTab === "published"
-                  ? "bg-[#d48b95] text-[#0a0507] font-semibold shadow-md"
-                  : "text-[#c5b0a5] hover:text-white"
-              }`}
-            >
-              Published ({publishedSuites.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewTab("archived")}
-              className={`px-3.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
-                viewTab === "archived"
-                  ? "bg-[#351824] text-[#e8b4b8] font-semibold border border-[#e8b4b8]/30"
-                  : "text-[#c5b0a5] hover:text-white"
-              }`}
-              title="Owner view: Drafts stored safely in archive"
-            >
-              <Archive className="size-3 text-[#e8b4b8]" />
-              <span>Archived Drafts</span>
-              <span className="text-[0.65rem] px-1.5 py-0.2 rounded-full bg-[#1b0b14] border border-[#dfc19c]/20 text-[#dfc19c]">
-                {archivedSuites.length}
-              </span>
-            </button>
-          </div>
+          {/* Owner Published / Archive Tab Switcher (Only visible in owner draft mode) */}
+          {showOwnerArchiveToggle && (
+            <div className="inline-flex items-center rounded-full border border-[#dfc19c]/20 bg-[#140a0f] p-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setViewTab("published")}
+                className={`px-3.5 py-1 rounded-full transition-all cursor-pointer ${
+                  viewTab === "published"
+                    ? "bg-[#d48b95] text-[#0a0507] font-semibold shadow-md"
+                    : "text-[#c5b0a5] hover:text-white"
+                }`}
+              >
+                Published ({publishedSuites.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewTab("archived")}
+                className={`px-3.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+                  viewTab === "archived"
+                    ? "bg-[#351824] text-[#e8b4b8] font-semibold border border-[#e8b4b8]/30"
+                    : "text-[#c5b0a5] hover:text-white"
+                }`}
+                title="Owner view: Drafts stored safely in archive"
+              >
+                <Archive className="size-3 text-[#e8b4b8]" />
+                <span>Archived Drafts</span>
+                <span className="text-[0.65rem] px-1.5 py-0.2 rounded-full bg-[#1b0b14] border border-[#dfc19c]/20 text-[#dfc19c]">
+                  {archivedSuites.length}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">

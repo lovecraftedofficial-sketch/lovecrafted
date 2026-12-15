@@ -1,9 +1,9 @@
 export const whispersOfLoveConfig = {
   id: "whispers-of-love",
   slug: "whispers-of-love",
-  name: "Love in Bloom 🌸",
-  category: "Romantic",
-  tier: "Flagship",
+  name: "Love in Bloom",
+  category: "Starry Pastel Suite",
+  tier: "Flagship Edition",
   price: 9,
   currency: "INR",
   description:
@@ -53,11 +53,11 @@ export const whispersOfLoveConfig = {
     // Page 5: Our Memories
     { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "memoriesSub", label: "Page 5 Subtitle Badge", type: "text", defaultValue: "CAPTURED MOMENTS" },
     { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "memoriesTitle", label: "Page 5 Main Title", type: "text", defaultValue: "Our Memories" },
-    { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card1Image", label: "Memory 1 Photo URL", type: "text", defaultValue: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=80" },
+    { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card1Image", label: "Memory 1 Photo", type: "image", defaultValue: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=80" },
     { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card1Caption", label: "Memory 1 Caption", type: "text", defaultValue: "You are the rose in my life 🌹" },
-    { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card2Image", label: "Memory 2 Photo URL", type: "text", defaultValue: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=80" },
+    { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card2Image", label: "Memory 2 Photo", type: "image", defaultValue: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=80" },
     { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card2Caption", label: "Memory 2 Caption", type: "text", defaultValue: "I never want to let go of this hand 💛" },
-    { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card3Image", label: "Memory 3 Photo URL", type: "text", defaultValue: "https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?auto=format&fit=crop&w=1200&q=80" },
+    { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card3Image", label: "Memory 3 Photo", type: "image", defaultValue: "https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?auto=format&fit=crop&w=1200&q=80" },
     { section: "Page 5: 3D Polaroid Memories", sectionIcon: "📸", key: "card3Caption", label: "Memory 3 Caption", type: "text", defaultValue: "You light up my world ✨" },
 
     // Page 6: Grand Poem & Promises
@@ -77,6 +77,7 @@ export const whispersOfLoveConfig = {
     { section: "Page 6: Poem & Forever Promises", sectionIcon: "💍", key: "promise3Text", label: "Promise Card 3 Text", type: "text", defaultValue: "I choose you a thousand times over" },
   ],
   demoData: {
+    template_name: "Love in Bloom",
     bgMusicUrl: "https://open.spotify.com/track/1wgJy9zGdOLRHGEkzpD5f0?si=8f0528522b574c5e",
     songTitle: "Saiyonee · Hiten & Ritika Raj",
     heroSubtitle: "A LOVE STORY",

@@ -2,8 +2,8 @@ const auroraNoireConfig = {
   id: "aurora-noire",
   slug: "aurora-noire",
   name: "Aurora Noire Monogram",
-  category: "Romantic Keepsake",
-  tier: "Luxury",
+  category: "Couple Milestone Suite",
+  tier: "Signature Edition",
   price: 9,
   currency: "INR",
   description: "An ultra-luxury dark romantic digital keepsake featuring live relationship counter, candid memory gallery, flip adore notes, interactive love letter, secret truth reveal, proposal with romantic confetti, and background music.",
@@ -52,6 +52,7 @@ const auroraNoireConfig = {
     { key: "proposal_yes_message", label: "Proposal 'YES' Love Promise", type: "textarea", defaultValue: "Thank you for saying YES to me, my love. I promise to hold your hand through every high and low, make you laugh on your hardest days, and love you deeper with each passing breath. My forever was always you." }
   ],
   demoData: {
+    template_name: "Aurora Noire Monogram",
     partner1_name: "Alex",
     partner2_name: "Rosea",
     relationship_date: "2023-11-24",
