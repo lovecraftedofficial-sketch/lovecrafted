@@ -65,29 +65,29 @@ const WHY_US_CARDS = [
 
 const FAQS = [
   {
-    question: "How long does a keepsake stay online?",
+    question: "Can I customize and preview everything before paying?",
     answer:
-      "Forever. There is no renewal fee, no subscription, and no expiry date. Your keepsake URL remains online permanently on secure cloud storage.",
+      "Yes. You can personalize every message, photo, love letter, and song inside the studio and preview the full interactive experience completely free. Payment is only required when you choose to publish.",
   },
   {
-    question: "Can I edit the keepsake after publishing?",
+    question: "Are there any monthly fees or hidden charges?",
     answer:
-      "Yes. You can return to the editor at any time to update your messages, photos or music. The changes appear on your existing URL immediately.",
+      "No. Right now, publishing a keepsake is a one-time launch offer payment via Razorpay with zero monthly subscriptions or renewal fees.",
   },
   {
-    question: "Can I upload my own template design?",
+    question: "What can I personalize inside a keepsake?",
     answer:
-      "No. Every template is coded by the studio. You personalize the words, photos and music inside a template you choose.",
+      "Depending on the suite you choose, you can customize names, special dates, love letters, open-when notes, wish cards, photos from your device, and background music via Spotify or your own MP3 upload.",
   },
   {
-    question: "What parts of the template can I change?",
+    question: "How do I share it with my partner?",
     answer:
-      "Each template lists exactly what's editable — names, messages, dates, photos, memories, reasons, open-when messages, music, letters. The visual editor adapts to the template you pick.",
+      "As soon as you publish, you receive a private shareable link ready for WhatsApp along with a downloadable Heart QR Gift Card that they can scan to open their surprise.",
   },
   {
     question: "Does it work well on mobile phones?",
     answer:
-      "Yes. Every template is mobile-first and fully responsive, ensuring smooth animations and touch interactions on any iPhone or Android phone.",
+      "Yes. Every template is mobile-first and responsive, ensuring smooth animations, music playback, and touch interactions on both iPhone and Android devices.",
   },
 ];
 
@@ -274,7 +274,7 @@ export default function LandingPage() {
             FAQ
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl text-[#f5e6d3] font-medium">
-            Questions people have asked
+            Everything you need to know
           </h2>
         </div>
 
