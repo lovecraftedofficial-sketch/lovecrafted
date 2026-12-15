@@ -12,8 +12,6 @@ import {
   Sparkles,
   Wand2,
 } from "lucide-react";
-import TemplateCard from "../components/TemplateCard";
-import { TEMPLATE_SUITES } from "../data/suitesConfig";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1612611450392-826af708c34a?auto=format&fit=crop&w=1200&q=85";
@@ -92,8 +90,6 @@ const FAQS = [
       "Yes. Every template is mobile-first and fully responsive, ensuring smooth animations and touch interactions on any iPhone or Android phone.",
   },
 ];
-
-const DEMO_SUITES = TEMPLATE_SUITES.filter((suite) => !suite.archived);
 
 const SECTION_REVEAL = {
   initial: { opacity: 0, y: 18 },
@@ -185,39 +181,6 @@ export default function LandingPage() {
           </motion.div>
         </div>
       </section>
-
-      {/* ---------- Featured Collection Section ---------- */}
-      <motion.section
-        {...SECTION_REVEAL}
-        className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-20 lg:px-10 lg:pb-28"
-      >
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#dfc19c]/20 bg-[#140a0f] px-3.5 py-1 text-[0.65rem] tracking-[0.25em] uppercase font-semibold text-[#dfc19c]">
-              FEATURED
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#f5e6d3] font-medium">
-              A small, obsessive collection
-            </h2>
-            <p className="max-w-xl text-xs sm:text-sm text-[#c5b0a5]">
-              Every keepsake is crafted from scratch with interactive moments tailored for birthdays, anniversaries, and romance.
-            </p>
-          </div>
-          <Link
-            to="/marketplace"
-            className="group inline-flex items-center gap-2 text-xs font-medium text-[#e8b4b8] transition-colors hover:text-[#f5e6d3] shrink-0"
-          >
-            <span>View all templates</span>
-            <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-          {DEMO_SUITES.map((template, index) => (
-            <TemplateCard key={template.id} template={template} index={index} />
-          ))}
-        </div>
-      </motion.section>
 
       {/* ---------- How It Works Section ---------- */}
       <motion.section
