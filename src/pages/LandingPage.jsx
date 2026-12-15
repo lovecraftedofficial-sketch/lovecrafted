@@ -118,13 +118,13 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#0a0507] text-[#f5e6d3] font-sans antialiased selection:bg-[#d48b95]/30 selection:text-[#f5e6d3]">
       {/* ---------- Hero Section ---------- */}
-      <section className="relative overflow-hidden bg-luxe-radial pt-16 pb-24 lg:pt-28 lg:pb-36">
+      <section className="relative overflow-hidden bg-luxe-radial pt-10 pb-16 lg:pt-16 lg:pb-24">
         <div
           className="pointer-events-none absolute -left-40 top-10 size-[32rem] rounded-full opacity-30 blur-[120px]"
           style={{ background: "radial-gradient(circle, rgba(212,139,149,0.35), transparent 70%)" }}
         />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        <div className="relative mx-auto grid max-w-[1400px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-10">
           {/* Hero Left Content */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -153,7 +153,7 @@ export default function LandingPage() {
             </p>
 
             {/* Pill CTA Bar */}
-            <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-[#dfc19c]/15 bg-[#140a0f]/70 p-2.5 backdrop-blur-xl sm:flex-row sm:items-center sm:rounded-full max-w-xl">
+            <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-[#dfc19c]/15 bg-[#140a0f]/70 p-2.5 backdrop-blur-xl sm:inline-flex sm:w-fit sm:flex-row sm:items-center sm:rounded-full">
               <Link
                 to="/marketplace"
                 className="group relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#d48b95] px-7 text-sm font-medium text-[#0a0507] transition-all duration-300 hover:bg-[#e8b4b8] hover:shadow-[0_0_25px_rgba(212,139,149,0.35)] sm:w-auto"
@@ -210,7 +210,7 @@ export default function LandingPage() {
             </div>
 
             {/* Floating Card */}
-            <div className="absolute -bottom-6 -left-4 rounded-2xl border border-[#dfc19c]/20 bg-[#140a0f]/90 p-5 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:-left-8 max-w-xs">
+            <div className="absolute -bottom-6 -left-3 rounded-2xl border border-[#dfc19c]/20 bg-[#140a0f]/90 p-5 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:-left-6 max-w-xs">
               <p className="text-[0.65rem] tracking-[0.25em] uppercase font-semibold text-[#dfc19c]/70">
                 OUR LOVE KEEPSAKE
               </p>
@@ -224,7 +224,7 @@ export default function LandingPage() {
       {/* ---------- Featured Collection Section ---------- */}
       <motion.section
         {...SECTION_REVEAL}
-        className="mx-auto max-w-7xl px-6 pb-20 lg:px-8 lg:pb-28"
+        className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-20 lg:px-10 lg:pb-28"
       >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-3">
@@ -248,7 +248,7 @@ export default function LandingPage() {
         </div>
 
         {/* Occasion Filter Tabs on Homepage */}
-        <div className="mt-8 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="mt-5 -mx-3 flex items-center gap-3 overflow-x-auto px-3 py-3 scrollbar-none">
           {[
             { id: "all", label: "✨ All Keepsakes" },
             { id: "birthday", label: "🎂 Birthday (Cake Blowout)" },
@@ -263,7 +263,7 @@ export default function LandingPage() {
                 onClick={() => setLandingOccasion(tab.id)}
                 className={`h-9 whitespace-nowrap rounded-full border px-4 text-xs font-semibold tracking-wide transition-all duration-200 shrink-0 cursor-pointer ${
                   isSelected
-                    ? "border-[#ffb8ce] bg-gradient-to-r from-[#e61e5c]/35 via-[#d48b95]/40 to-[#e8b4b8]/30 text-white shadow-[0_0_15px_rgba(230,30,92,0.3)] scale-105"
+                    ? "border-[#ffb8ce] bg-gradient-to-r from-[#e61e5c]/35 via-[#d48b95]/40 to-[#e8b4b8]/30 text-white shadow-[0_0_16px_rgba(230,30,92,0.3)] ring-1 ring-[#ffb8ce]/35"
                     : "border-[#dfc19c]/20 bg-[#140a0f]/80 text-[#c5b0a5] hover:border-[#dfc19c]/40 hover:text-[#f5e6d3]"
                 }`}
               >
@@ -273,7 +273,7 @@ export default function LandingPage() {
           })}
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+        <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {filteredDemoSuites.map((template, index) => (
             <TemplateCard key={template.id} template={template} index={index} />
           ))}
@@ -283,7 +283,7 @@ export default function LandingPage() {
       {/* ---------- How It Works Section ---------- */}
       <motion.section
         {...SECTION_REVEAL}
-        className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-24"
+        className="mx-auto max-w-[1400px] px-4 sm:px-6 py-20 lg:px-10 lg:py-24"
       >
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-[#dfc19c]/20 bg-[#140a0f] px-3.5 py-1 text-[0.65rem] tracking-[0.25em] uppercase font-semibold text-[#dfc19c]">
@@ -321,7 +321,7 @@ export default function LandingPage() {
       {/* ---------- Why Us Section ---------- */}
       <motion.section
         {...SECTION_REVEAL}
-        className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24"
+        className="mx-auto max-w-[1400px] px-4 sm:px-6 py-16 lg:px-10 lg:py-24"
       >
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
           {/* Left Text */}

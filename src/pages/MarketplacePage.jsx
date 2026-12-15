@@ -66,8 +66,8 @@ export default function MarketplacePage() {
   return (
     <div className="min-h-screen bg-[#0a0507] text-[#f5e6d3] font-sans antialiased selection:bg-[#d48b95]/30 selection:text-[#f5e6d3]">
       {/* Top Header */}
-      <section className="relative overflow-hidden bg-luxe-radial pt-16 pb-12 lg:pt-20 lg:pb-16">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 space-y-4">
+      <section className="relative overflow-hidden bg-luxe-radial pt-14 pb-12 lg:pt-16 lg:pb-16">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#dfc19c]/25 bg-[#140a0f] text-[#dfc19c] text-xs font-semibold tracking-widest uppercase">
             <Sparkles className="size-3 text-[#ff7395]" />
             <span>KEEPSAKES BY OCCASION</span>
@@ -95,7 +95,7 @@ export default function MarketplacePage() {
 
       {/* Occasion Filter Bar */}
       <div className="relative lg:sticky lg:top-20 z-40 border-y border-[#dfc19c]/15 bg-[#0a0507]/95 backdrop-blur-xl py-3.5 sm:py-4 shadow-xl">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Search Input */}
             <div className="relative w-full lg:w-80">
@@ -118,9 +118,9 @@ export default function MarketplacePage() {
             </div>
 
             {/* Occasion Filter Pills (Horizontal scrollable on mobile) */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none w-full lg:w-auto">
+            <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 py-2.5 scrollbar-none w-auto lg:w-auto">
               <SlidersHorizontal className="size-4 shrink-0 text-[#dfc19c]/40 mr-1 hidden sm:block" />
-              <div className="flex items-center gap-2 flex-nowrap shrink-0">
+              <div className="flex items-center gap-2.5 flex-nowrap shrink-0">
                 {OCCASIONS.map((occ) => {
                   const isSelected = selectedOccasion === occ.id;
                   const count =
@@ -139,7 +139,7 @@ export default function MarketplacePage() {
                       onClick={() => handleSelectOccasion(occ.id)}
                       className={`h-9 sm:h-10 whitespace-nowrap rounded-full border px-3.5 sm:px-4.5 text-xs font-semibold tracking-wide transition-all duration-200 shrink-0 cursor-pointer flex items-center gap-1.5 ${
                         isSelected
-                          ? "border-[#ffb8ce] bg-gradient-to-r from-[#e61e5c]/30 via-[#d48b95]/40 to-[#e8b4b8]/30 text-white shadow-[0_0_20px_rgba(230,30,92,0.35)] scale-105"
+                          ? "border-[#ffb8ce] bg-gradient-to-r from-[#e61e5c]/30 via-[#d48b95]/40 to-[#e8b4b8]/30 text-white shadow-[0_0_18px_rgba(230,30,92,0.35)] ring-1 ring-[#ffb8ce]/35"
                           : "border-[#dfc19c]/20 bg-[#140a0f]/80 text-[#c5b0a5] hover:border-[#dfc19c]/40 hover:text-[#f5e6d3]"
                       }`}
                     >
@@ -163,7 +163,7 @@ export default function MarketplacePage() {
       </div>
 
       {/* Grid */}
-      <section className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
+      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-10 lg:px-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <p className="text-xs tracking-wide text-[#c5b0a5] font-mono">
             Showing {filteredSuites.length} keepsake{filteredSuites.length === 1 ? "" : "s"}

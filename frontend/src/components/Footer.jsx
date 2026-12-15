@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Heart } from "lucide-react";
+import BrandLogo from "./BrandLogo";
 
 export default function Footer() {
   const navigate = useNavigate();
@@ -17,17 +17,12 @@ export default function Footer() {
   };
   return (
     <footer className="border-t border-[#dfc19c]/10 bg-[#0a0507] text-[#c5b0a5] pt-20 pb-12">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 mb-16">
           {/* Col 1: LoveCrafted Brand info */}
           <div className="lg:col-span-5 space-y-6">
-            <Link to="/" className="flex items-center gap-3 group">
-              <div className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-[#e8b4b8] to-[#d48b95] text-[#0a0507]">
-                <Heart className="size-4 fill-[#0a0507]" />
-              </div>
-              <span className="font-serif text-2xl font-bold tracking-tight text-[#f5e6d3]">
-                LoveCrafted
-              </span>
+            <Link to="/" className="inline-flex items-center group">
+              <BrandLogo />
             </Link>
 
             <p className="text-sm leading-relaxed max-w-md text-[#c5b0a5]/80">

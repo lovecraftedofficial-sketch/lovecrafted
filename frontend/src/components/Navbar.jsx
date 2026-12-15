@@ -4,6 +4,7 @@ import { Heart, Lock, Mail, X, User, ArrowRight, ChevronDown, LogOut, Sparkles }
 import { Input } from "./ui/input";
 import { useAuth } from "../context/AuthContext";
 import GoogleAccountChooserModal from "./GoogleAccountChooserModal";
+import BrandLogo, { BrandLogoMark } from "./BrandLogo";
 import { toast } from "sonner";
 
 export default function Navbar() {
@@ -158,15 +159,10 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-[#dfc19c]/10 bg-[#0a0507]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 sm:h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Brand Logo: Heart Icon + LoveCrafted */}
-          <Link to="/" className="flex items-center gap-2 sm:gap-3 group shrink-0">
-            <div className="grid size-8 sm:size-9 place-items-center rounded-full bg-gradient-to-br from-[#e8b4b8] to-[#d48b95] text-[#0a0507] shadow-[0_0_20px_rgba(212,139,149,0.4)] transition-transform group-hover:scale-105">
-              <Heart className="size-3.5 sm:size-4 fill-[#0a0507]" />
-            </div>
-            <span className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#f5e6d3] group-hover:text-[#e8b4b8] transition-colors">
-              LoveCrafted
-            </span>
+        <div className="mx-auto flex h-16 sm:h-20 max-w-[1400px] items-center justify-between px-4 sm:px-6 lg:px-10">
+          {/* Brand Logo: Signature Solitaire Sparkle Heart + LoveCrafted */}
+          <Link to="/" className="flex items-center group shrink-0">
+            <BrandLogo />
           </Link>
 
           {/* Center Navigation Links: Home, Templates, Dashboard */}
@@ -323,8 +319,8 @@ export default function Navbar() {
 
             {/* Modal Header */}
             <div className="text-center space-y-2">
-              <div className="mx-auto grid size-12 place-items-center rounded-full bg-gradient-to-br from-[#e8b4b8] to-[#d48b95] text-[#0a0507]">
-                <Heart className="size-6 fill-[#0a0507]" />
+              <div className="flex justify-center">
+                <BrandLogoMark className="size-12" withBadge />
               </div>
               <h2 className="font-serif text-2xl font-semibold text-white">
                 {authMode === "signin" ? "Welcome Back to LoveCrafted" : "Create Your LoveCrafted Account"}
